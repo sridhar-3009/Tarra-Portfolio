@@ -5,6 +5,7 @@ import { FiMail, FiPhone, FiGithub, FiLinkedin, FiTwitter } from 'react-icons/fi
 import { personal } from '../data/personal'
 import { projects } from '../data/projects'
 import { experiences } from '../data/experience'
+import { certifications } from '../data/certifications'
 import { agentSkills } from '../data/agentSkills'
 import { photos } from '../data/photos'
 import { blogPosts } from '../blog'
@@ -89,14 +90,14 @@ export default function Home() {
               <span data-line="lead" className="inline-block"><Bouncy text="Hi, I'm Sai." delay={0.25} /></span>
             </motion.h1>
             <div className="space-y-4 text-lg leading-relaxed text-ink">
-              <motion.p {...intro(1)}>I live in Edinburgh. I build backend systems and I&apos;m into machine learning.</motion.p>
+              <motion.p {...intro(1)}>I live in Edinburgh. I study probabilistic machine learning and build reliable software.</motion.p>
               <motion.p {...intro(2)}>
                 Right now I&apos;m doing an MSc in Statistics with Data Science at the University of Edinburgh.
-                Before that I spent 2.5+ years as a Software Engineer at Accenture, making C++ and Python services
-                faster for a banking client.
+                Before that I spent nearly three years as a Software Engineer at Accenture, building and optimising
+                backend systems in C++ and Python for a banking client.
               </motion.p>
-              <motion.p {...intro(3)} className="flex items-center gap-2 text-ink/80">
-                <span className="relative flex h-2.5 w-2.5">
+              <motion.p {...intro(3)} className="flex items-start gap-2 text-ink/80">
+                <span className="relative mt-2.5 flex h-2.5 w-2.5 shrink-0">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60 motion-reduce:animate-none" />
                   <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-accent" />
                 </span>
@@ -110,22 +111,27 @@ export default function Home() {
           </div>
         </section>
 
-        {/* MailAir */}
-        <section aria-labelledby="mailair-title" className="max-w-3xl">
+        {/* What I'm working on */}
+        <section aria-labelledby="focus-title" className="max-w-3xl">
           <Reveal slide={false}>
-            <SectionTitle id="mailair-title" className="mb-5">I&apos;m building <span data-line="mailair" className="inline-block"><Bouncy text="MailAir" inView delay={0.15} /></span></SectionTitle>
+            <SectionTitle id="focus-title" className="mb-5">
+              How much should we <span data-line="focus" className="inline-block"><Bouncy text="trust" inView delay={0.15} /></span> a model?
+            </SectionTitle>
           </Reveal>
           <Reveal delay={0.1} className="space-y-4 text-lg leading-relaxed text-ink">
             <p>
-              MailAir gives small teams one place to run their customer communication: email campaigns and
-              follow-up sequences, a shared Gmail and Outlook inbox, and docs, files, chat, and calls in one
-              workspace. The connected setup big companies get, without the price tag or the IT department.
+              I started out in mechanical engineering, then spent nearly three years building backend systems. Outside
+              work I kept building machine learning projects, and the more I worked with models, the more I wanted to
+              understand the statistics behind them. That&apos;s what brought me to Edinburgh.
             </p>
             <p>
-              Underneath is an AI layer built on Claude that sorts email by priority, pulls out action items and
-              deadlines, spots revenue signals like quotes and renewals, and drafts replies in each person&apos;s
-              own voice. I lead product and engineering, and built it end to end with Next.js, FastAPI, Supabase,
-              and React Native.
+              What interests me most is reliability. A model&apos;s prediction is only useful if we know how much to
+              trust it, and a benchmark score only means something if we know how much it could change by chance. I
+              work on this using Bayesian methods, uncertainty quantification and careful statistical evaluation.
+            </p>
+            <p>
+              Right now I&apos;m applying it to large language models, in an independent project on how much LLM
+              benchmark scores change across repeated runs, and how to report them with proper uncertainty.
             </p>
           </Reveal>
         </section>
@@ -163,6 +169,14 @@ export default function Home() {
               />
             ))}
           </Rows>
+          <div className="mt-12">
+            <h3 className="mb-2 font-display text-xl font-extrabold text-ink">Certifications</h3>
+            <Rows>
+              {certifications.map((c, i) => (
+                <Row key={c.id} i={i} meta={c.issuer} name={c.name} />
+              ))}
+            </Rows>
+          </div>
         </section>
 
         {/* Camera roll */}
@@ -218,7 +232,7 @@ export default function Home() {
               </span>
             </SectionTitle>
             <p className="mx-auto mb-8 max-w-xl text-lg text-ink">
-              Email is the best way to reach me. I&apos;m open to software engineering and ML roles in the UK.
+              Email is the best way to reach me. I&apos;m open to ML and software engineering roles, and research internships in statistical ML.
             </p>
           </Reveal>
           <div data-line="links" className="mx-auto flex max-w-xl flex-wrap justify-center gap-3">

@@ -145,8 +145,8 @@ function buildPath(root) {
     }
   }
 
-  // 3. Down the right lane, then circle "MailAir".
-  const mail = box('mailair')
+  // 3. Down the right lane, then circle the key word of the second section.
+  const mail = box('focus')
   if (mail) {
     const heroBottom = Math.max(lead ? lead.b : 0, fig ? fig.b : 0)
     go([R, heroBottom + 20], [R - 10, mail.y - 120], [mail.r + 90, mail.y - 50])
