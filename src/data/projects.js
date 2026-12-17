@@ -46,52 +46,6 @@ Added support for code-mixed text (e.g. Hindi–English) so a single model handl
     ],
   },
   {
-    id: 'demandcast',
-    title: 'DemandCast',
-    subtitle: 'Large-Scale Demand Forecasting System',
-    description: 'End-to-end demand forecasting pipeline for predicting daily SKU-level demand across 50K+ products using deep learning and classical ML models.',
-    longDescription: `Built a scalable forecasting system comparing ARIMA, Prophet, XGBoost, and LSTM models. Implemented LSTM with Temporal Attention achieving 22% lower MAPE compared to ARIMA baseline.
-
-Designed a real-time inference API using FastAPI with Redis caching. Added model monitoring to detect data drift and trigger automated retraining when performance degrades.`,
-    tech: ['Python', 'PyTorch', 'XGBoost', 'FastAPI', 'Kafka', 'Redis', 'PostgreSQL'],
-    category: 'Machine Learning',
-    gradient: 'from-zinc-900 to-black',
-    accentColor: '#ffffff',
-    liveUrl: null,
-    githubUrl: 'https://github.com/sridhar-3009',
-    featured: false,
-    status: 'Ongoing',
-    stars: 0,
-    images: ['/projects/demandcast-1.png'],
-    metrics: [
-      { label: 'MAPE Improvement', value: '22%' },
-      { label: 'Products Modeled', value: '50K+' },
-    ],
-  },
-  {
-    id: 'skillswap',
-    title: 'SkillSwap',
-    subtitle: 'Peer-to-Peer Microlearning Platform',
-    description: 'Live microlearning platform with credit-based economy and real-time video sessions.',
-    longDescription: `Built a full-stack real-time learning platform using React, Node.js, MongoDB, and PostgreSQL.
-
-Integrated WebRTC for live video and whiteboard sessions. Designed transactional credit logic where users earn credits by teaching and spend credits while learning. Implemented booking system and reputation tracking.`,
-    tech: ['React', 'Node.js', 'Express', 'MongoDB', 'PostgreSQL', 'WebRTC', 'Tailwind CSS'],
-    category: 'Full Stack',
-    gradient: 'from-zinc-900 to-black',
-    accentColor: '#ffffff',
-    liveUrl: null,
-    githubUrl: 'https://github.com/sridhar-3009',
-    featured: false,
-    status: 'Completed',
-    stars: 0,
-    images: ['/projects/skillswap-1.png'],
-    metrics: [
-      { label: 'Session Type', value: 'Live P2P' },
-      { label: 'Architecture', value: 'Full Stack' },
-    ],
-  },
-  {
     id: 'stock-forecast',
     title: 'Explainable Stock Forecasting Engine',
     subtitle: 'Interpretable ML for Stock Prediction',
@@ -185,7 +139,6 @@ export const categories = [
   'All',
   'Backend Systems',
   'Machine Learning',
-  'Full Stack',
   'Data Engineering',
   'Algorithms',
   'AI Applications'
