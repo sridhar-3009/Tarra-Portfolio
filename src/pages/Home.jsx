@@ -237,11 +237,15 @@ export default function Home() {
           </Reveal>
           <div data-line="links" className="mx-auto flex max-w-xl flex-wrap justify-center gap-3">
             <Pill href={`mailto:${personal.email}`}><FiMail /> Email</Pill>
-            <Pill href={`tel:${personal.phone.replace(/\s/g, '')}`}><FiPhone /> Call</Pill>
+            <Pill href={`tel:${personal.phone.replace(/\s/g, '')}`}><FiPhone /> Call UK</Pill>
+            <Pill href={`tel:${personal.phoneIndia.replace(/\s/g, '')}`}><FiPhone /> Call India</Pill>
             <Pill href={personal.linkedin}><FiLinkedin /> LinkedIn</Pill>
             <Pill href={personal.github}><FiGithub /> GitHub</Pill>
             <Pill href={personal.twitter}><FiTwitter /> X</Pill>
           </div>
+          <p className="mt-5 text-sm tabular-nums text-ink/70">
+            {personal.phone} (UK) · {personal.phoneIndia} (India)
+          </p>
         </section>
       </div>
       </div>

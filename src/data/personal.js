@@ -3,7 +3,8 @@ export const personal = {
   title: 'Software Engineer | Statistical ML | MSc @ Edinburgh',
   tagline: 'Reliable models, reliable software: knowing how much to trust a prediction.',
   email: 'saisridhar.tarra@gmail.com',
-  phone: '+44 7344 817018',
+  phone: '+44 7344 817018',     // UK
+  phoneIndia: '+91 63098 16942',
   location: 'Edinburgh, UK',
   github: 'https://github.com/sridhar-3009',
   linkedin: 'https://www.linkedin.com/in/sai-sridhar-tarra-2a77561a2/',
