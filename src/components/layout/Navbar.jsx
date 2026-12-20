@@ -70,6 +70,7 @@ export default function Navbar() {
   // and Agent Skills is listed on the Projects page and in the footer.
   const navItems = [
     { label: 'Projects', href: '/projects' },
+    { label: 'Papers', href: '/papers' },
     { label: 'Articles', href: '/blog' },
     { label: 'Videos', href: '/videos' },
     { label: 'Code Drops', href: '/code-drops' },

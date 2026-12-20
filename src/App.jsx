@@ -13,6 +13,8 @@ const ReelLinkDetailPage = lazy(() => import('./pages/ReelLinkDetailPage'))
 const VideosPage = lazy(() => import('./pages/VideosPage'))
 const AgentSkillsPage = lazy(() => import('./pages/AgentSkillsPage'))
 const ProjectsPage = lazy(() => import('./pages/ProjectsPage'))
+const PapersPage = lazy(() => import('./pages/PapersPage'))
+const PaperPage = lazy(() => import('./pages/PaperPage'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
 function PageTransition({ children }) {
@@ -99,6 +101,22 @@ function AppRoutes() {
           element={
             <PageTransition>
               <ProjectsPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/papers"
+          element={
+            <PageTransition>
+              <PapersPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/papers/:slug"
+          element={
+            <PageTransition>
+              <PaperPage />
             </PageTransition>
           }
         />
