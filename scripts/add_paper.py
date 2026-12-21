@@ -136,7 +136,10 @@ def convert(folder, readme, files, on_site):
         sys.exit(f"{folder}: first line doesn't look like '# 004. Authors (Year): idea'\n  got: {lines[0]}")
     number, authors, year, idea = m.groups()
 
-    pm = re.search(r"\*\*Paper:\*\*.*?\]\((https?://[^)\s]+)\)", readme)
+    # "**Paper:** ... [doi link](url)", or "**Book:** ..." when the source is a book
+    pm = re.search(r"^\*\*(Paper|Book):\*\*.*?\]\((https?://[^)\s]+)\)", readme, flags=re.M)
+    if not pm:
+        print(f"  note: no link found on a **Paper:** or **Book:** line in {folder}")
     notebooks = sorted(p for p in files if os.path.dirname(p) == folder and p.endswith(".ipynb"))
 
     body = "\n".join(lines[1:]).lstrip("\n")
@@ -151,7 +154,8 @@ def convert(folder, readme, files, on_site):
         "title": first,
         "stage": int(folder.split("-", 1)[0]),
         "folder": folder,
-        "paperUrl": pm.group(1) if pm else "",
+        "paperUrl": pm.group(2) if pm else "",
+        "paperKind": pm.group(1).lower() if pm else "paper",
         "notebookUrl": f"{BLOB}/{notebooks[0]}" if notebooks else "",
         "sourceUrl": f"{TREE}/{folder}",
     }

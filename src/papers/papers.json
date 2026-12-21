@@ -20,6 +20,7 @@
       "stage": 1,
       "folder": "01-Foundations/001-McCulloch-Pitts-1943",
       "paperUrl": "https://doi.org/10.1007/BF02478259",
+      "paperKind": "paper",
       "notebookUrl": "https://github.com/sridhar-3009/Research-Papers-Implementation/blob/main/01-Foundations/001-McCulloch-Pitts-1943/McCulloch_Pitts.ipynb",
       "sourceUrl": "https://github.com/sridhar-3009/Research-Papers-Implementation/tree/main/01-Foundations/001-McCulloch-Pitts-1943"
     },
@@ -33,8 +34,37 @@
       "stage": 1,
       "folder": "01-Foundations/002-Rosenblatt-1958",
       "paperUrl": "https://doi.org/10.1037/h0042519",
+      "paperKind": "paper",
       "notebookUrl": "https://github.com/sridhar-3009/Research-Papers-Implementation/blob/main/01-Foundations/002-Rosenblatt-1958/Rosenblatt_Perceptron.ipynb",
       "sourceUrl": "https://github.com/sridhar-3009/Research-Papers-Implementation/tree/main/01-Foundations/002-Rosenblatt-1958"
+    },
+    {
+      "slug": "003-minsky-papert-1969",
+      "number": "003",
+      "authors": "Minsky & Papert",
+      "year": 1969,
+      "idea": "what a perceptron can never do",
+      "title": "003. Minsky & Papert (1969): what a perceptron can never do",
+      "stage": 1,
+      "folder": "01-Foundations/003-Minsky-Papert-1969",
+      "paperUrl": "https://mitpress.mit.edu/9780262631112/perceptrons/",
+      "paperKind": "book",
+      "notebookUrl": "https://github.com/sridhar-3009/Research-Papers-Implementation/blob/main/01-Foundations/003-Minsky-Papert-1969/Minsky_Papert.ipynb",
+      "sourceUrl": "https://github.com/sridhar-3009/Research-Papers-Implementation/tree/main/01-Foundations/003-Minsky-Papert-1969"
+    },
+    {
+      "slug": "004-rumelhart-hinton-williams-1986",
+      "number": "004",
+      "authors": "Rumelhart, Hinton & Williams",
+      "year": 1986,
+      "idea": "backpropagation",
+      "title": "004. Rumelhart, Hinton & Williams (1986): backpropagation",
+      "stage": 1,
+      "folder": "01-Foundations/004-Rumelhart-Hinton-Williams-1986",
+      "paperUrl": "https://doi.org/10.1038/323533a0",
+      "paperKind": "paper",
+      "notebookUrl": "https://github.com/sridhar-3009/Research-Papers-Implementation/blob/main/01-Foundations/004-Rumelhart-Hinton-Williams-1986/Backpropagation.ipynb",
+      "sourceUrl": "https://github.com/sridhar-3009/Research-Papers-Implementation/tree/main/01-Foundations/004-Rumelhart-Hinton-Williams-1986"
     }
   ]
 }

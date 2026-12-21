@@ -61,7 +61,7 @@ export default function PaperPage() {
         <div className="flex flex-wrap gap-3">
           {paper.paperUrl && (
             <Pill href={paper.paperUrl}>
-              <FiFileText /> Original paper
+              <FiFileText /> Original {paper.paperKind || 'paper'}
             </Pill>
           )}
           {paper.notebookUrl && (
