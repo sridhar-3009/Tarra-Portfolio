@@ -7,6 +7,11 @@
       "number": 1,
       "name": "Foundations",
       "intro": "What is a neural network, and how does it learn?"
+    },
+    {
+      "number": 2,
+      "name": "Training deep networks",
+      "intro": "The tricks that make backpropagation work in practice."
     }
   ],
   "papers": [
@@ -65,6 +70,34 @@
       "paperKind": "paper",
       "notebookUrl": "https://github.com/sridhar-3009/Research-Papers-Implementation/blob/main/01-Foundations/004-Rumelhart-Hinton-Williams-1986/Backpropagation.ipynb",
       "sourceUrl": "https://github.com/sridhar-3009/Research-Papers-Implementation/tree/main/01-Foundations/004-Rumelhart-Hinton-Williams-1986"
+    },
+    {
+      "slug": "005-du-et-al-2022",
+      "number": "005",
+      "authors": "Du et al.",
+      "year": 2022,
+      "idea": "70 years of perceptrons in one survey",
+      "title": "005. Du et al. (2022): 70 years of perceptrons in one survey",
+      "stage": 1,
+      "folder": "01-Foundations/005-Du-et-al-2022",
+      "paperUrl": "https://doi.org/10.3390/math10244730",
+      "paperKind": "paper",
+      "notebookUrl": "https://github.com/sridhar-3009/Research-Papers-Implementation/blob/main/01-Foundations/005-Du-et-al-2022/Perceptron_Survey.ipynb",
+      "sourceUrl": "https://github.com/sridhar-3009/Research-Papers-Implementation/tree/main/01-Foundations/005-Du-et-al-2022"
+    },
+    {
+      "slug": "006-lecun-et-al-1998-efficient-backprop",
+      "number": "006",
+      "authors": "LeCun, Bottou, Orr & Müller",
+      "year": 1998,
+      "idea": "how to make backprop work",
+      "title": "006. LeCun, Bottou, Orr & Müller (1998): how to make backprop work",
+      "stage": 2,
+      "folder": "02-Training-Deep-Networks/006-LeCun-et-al-1998-Efficient-BackProp",
+      "paperUrl": "http://yann.lecun.com/exdb/publis/pdf/lecun-98b.pdf",
+      "paperKind": "paper",
+      "notebookUrl": "https://github.com/sridhar-3009/Research-Papers-Implementation/blob/main/02-Training-Deep-Networks/006-LeCun-et-al-1998-Efficient-BackProp/Efficient_BackProp.ipynb",
+      "sourceUrl": "https://github.com/sridhar-3009/Research-Papers-Implementation/tree/main/02-Training-Deep-Networks/006-LeCun-et-al-1998-Efficient-BackProp"
     }
   ]
 }
