@@ -98,6 +98,34 @@
       "paperKind": "paper",
       "notebookUrl": "https://github.com/sridhar-3009/Research-Papers-Implementation/blob/main/02-Training-Deep-Networks/006-LeCun-et-al-1998-Efficient-BackProp/Efficient_BackProp.ipynb",
       "sourceUrl": "https://github.com/sridhar-3009/Research-Papers-Implementation/tree/main/02-Training-Deep-Networks/006-LeCun-et-al-1998-Efficient-BackProp"
+    },
+    {
+      "slug": "007-glorot-bengio-2010-difficulty-training-deep-ff",
+      "number": "007",
+      "authors": "Glorot & Bengio",
+      "year": 2010,
+      "idea": "Xavier initialization",
+      "title": "007. Glorot & Bengio (2010): Xavier initialization",
+      "stage": 2,
+      "folder": "02-Training-Deep-Networks/007-Glorot-Bengio-2010-Difficulty-Training-Deep-FF",
+      "paperUrl": "https://proceedings.mlr.press/v9/glorot10a/glorot10a.pdf",
+      "paperKind": "paper",
+      "notebookUrl": "https://github.com/sridhar-3009/Research-Papers-Implementation/blob/main/02-Training-Deep-Networks/007-Glorot-Bengio-2010-Difficulty-Training-Deep-FF/Xavier_Initialization.ipynb",
+      "sourceUrl": "https://github.com/sridhar-3009/Research-Papers-Implementation/tree/main/02-Training-Deep-Networks/007-Glorot-Bengio-2010-Difficulty-Training-Deep-FF"
+    },
+    {
+      "slug": "008-sutskever-et-al-2013-initialization-and-momentum",
+      "number": "008",
+      "authors": "Sutskever, Martens, Dahl & Hinton",
+      "year": 2013,
+      "idea": "momentum",
+      "title": "008. Sutskever, Martens, Dahl & Hinton (2013): momentum",
+      "stage": 2,
+      "folder": "02-Training-Deep-Networks/008-Sutskever-et-al-2013-Initialization-and-Momentum",
+      "paperUrl": "https://proceedings.mlr.press/v28/sutskever13.pdf",
+      "paperKind": "paper",
+      "notebookUrl": "https://github.com/sridhar-3009/Research-Papers-Implementation/blob/main/02-Training-Deep-Networks/008-Sutskever-et-al-2013-Initialization-and-Momentum/Momentum.ipynb",
+      "sourceUrl": "https://github.com/sridhar-3009/Research-Papers-Implementation/tree/main/02-Training-Deep-Networks/008-Sutskever-et-al-2013-Initialization-and-Momentum"
     }
   ]
 }
