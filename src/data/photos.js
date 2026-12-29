@@ -10,7 +10,7 @@ const captions = {
   '04-sunset-through-the-trees.jpg': 'Pink sky through the trees',
   '05-autumn-over-the-railway.jpg': 'Autumn over the railway',
   '06-on-the-hill-at-night.jpg': 'Up the hill at night',
-  '07-city-lights-from-the-hill.jpg': 'Edinburgh lights from above',
+  '07-city-lights-from-the-hill.jpg': 'Edinburgh lights from Calton Hill',
   '08-avenue-of-bare-trees.jpg': 'An avenue of bare winter trees',
   '09-railway-below-the-castle.jpg': 'The railway below Edinburgh Castle',
   '10-blue-flats-under-the-crags.jpg': 'Blue flats under Salisbury Crags',
