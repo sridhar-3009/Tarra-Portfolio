@@ -42,7 +42,7 @@ export default function GamesPage() {
               key={g.slug}
               i={i}
               href={`/vibe-shitting/${g.slug}`}
-              meta={formatDate(g.date)}
+              meta={g.genre || formatDate(g.date)}
               name={g.title}
               description={g.description}
             />
