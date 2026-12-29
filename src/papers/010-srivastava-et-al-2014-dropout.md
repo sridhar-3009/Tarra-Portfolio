@@ -13,7 +13,7 @@ $$\tilde h = \frac{r \odot h}{p}, \qquad r_j = 1 \text{ with probability } p$$
 
 **Example** with $p = 0.5$: a unit with output 4 sends 8 or 0. The average is 4, the same as at test time. So at test time nothing has to change.
 
-⚠️ In the paper $p$ means **keep**. In PyTorch `nn.Dropout(p)` means **drop**.
+In the paper $p$ means **keep**. In PyTorch `nn.Dropout(p)` means **drop**.
 
 ## Question 1: how many units should we keep?
 
