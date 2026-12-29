@@ -74,6 +74,7 @@ export default function Navbar() {
     { label: 'Articles', href: '/blog' },
     { label: 'Videos', href: '/videos' },
     { label: 'Code Drops', href: '/code-drops' },
+    { label: 'Vibe Shitting', href: '/vibe-shitting' },
   ]
   const callHref = '/#book-a-call'
 

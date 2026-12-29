@@ -15,6 +15,8 @@ const AgentSkillsPage = lazy(() => import('./pages/AgentSkillsPage'))
 const ProjectsPage = lazy(() => import('./pages/ProjectsPage'))
 const PapersPage = lazy(() => import('./pages/PapersPage'))
 const PaperPage = lazy(() => import('./pages/PaperPage'))
+const GamesPage = lazy(() => import('./pages/GamesPage'))
+const GamePage = lazy(() => import('./pages/GamePage'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
 function PageTransition({ children }) {
@@ -117,6 +119,22 @@ function AppRoutes() {
           element={
             <PageTransition>
               <PaperPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/vibe-shitting"
+          element={
+            <PageTransition>
+              <GamesPage />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/vibe-shitting/:slug"
+          element={
+            <PageTransition>
+              <GamePage />
             </PageTransition>
           }
         />
