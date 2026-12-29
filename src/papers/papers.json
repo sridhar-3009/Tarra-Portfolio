@@ -126,6 +126,34 @@
       "paperKind": "paper",
       "notebookUrl": "https://github.com/sridhar-3009/Research-Papers-Implementation/blob/main/02-Training-Deep-Networks/008-Sutskever-et-al-2013-Initialization-and-Momentum/Momentum.ipynb",
       "sourceUrl": "https://github.com/sridhar-3009/Research-Papers-Implementation/tree/main/02-Training-Deep-Networks/008-Sutskever-et-al-2013-Initialization-and-Momentum"
+    },
+    {
+      "slug": "009-hinton-et-al-2012-preventing-co-adaptation",
+      "number": "009",
+      "authors": "Hinton et al.",
+      "year": 2012,
+      "idea": "the first dropout paper",
+      "title": "009. Hinton et al. (2012): the first dropout paper",
+      "stage": 2,
+      "folder": "02-Training-Deep-Networks/009-Hinton-et-al-2012-Preventing-Co-adaptation",
+      "paperUrl": "https://arxiv.org/abs/1207.0580",
+      "paperKind": "paper",
+      "notebookUrl": "https://github.com/sridhar-3009/Research-Papers-Implementation/blob/main/02-Training-Deep-Networks/009-Hinton-et-al-2012-Preventing-Co-adaptation/First_Dropout.ipynb",
+      "sourceUrl": "https://github.com/sridhar-3009/Research-Papers-Implementation/tree/main/02-Training-Deep-Networks/009-Hinton-et-al-2012-Preventing-Co-adaptation"
+    },
+    {
+      "slug": "010-srivastava-et-al-2014-dropout",
+      "number": "010",
+      "authors": "Srivastava et al.",
+      "year": 2014,
+      "idea": "dropout, the long version",
+      "title": "010. Srivastava et al. (2014): dropout, the long version",
+      "stage": 2,
+      "folder": "02-Training-Deep-Networks/010-Srivastava-et-al-2014-Dropout",
+      "paperUrl": "https://jmlr.org/papers/volume15/srivastava14a/srivastava14a.pdf",
+      "paperKind": "paper",
+      "notebookUrl": "https://github.com/sridhar-3009/Research-Papers-Implementation/blob/main/02-Training-Deep-Networks/010-Srivastava-et-al-2014-Dropout/Dropout.ipynb",
+      "sourceUrl": "https://github.com/sridhar-3009/Research-Papers-Implementation/tree/main/02-Training-Deep-Networks/010-Srivastava-et-al-2014-Dropout"
     }
   ]
 }
