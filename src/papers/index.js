@@ -32,15 +32,16 @@ export function getPaper(slug) {
 export function papersByStage() {
   const groups = new Map()
   for (const p of papers) {
-    if (!groups.has(p.stage)) groups.set(p.stage, [])
-    groups.get(p.stage).push(p)
+    const n = Number(p.stage)
+    if (!groups.has(n)) groups.set(n, [])
+    groups.get(n).push(p)
   }
   return [...groups.keys()]
     .sort((a, b) => a - b)
     .map((n) => ({
       number: n,
-      name: stages.find((s) => s.number === n)?.name || `Stage ${n}`,
-      intro: stages.find((s) => s.number === n)?.intro || '',
+      name: stages.find((s) => Number(s.number) === n)?.name || `Stage ${n}`,
+      intro: stages.find((s) => Number(s.number) === n)?.intro || '',
       papers: groups.get(n),
     }))
 }

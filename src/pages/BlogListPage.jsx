@@ -1,11 +1,10 @@
 import { useState, useMemo } from 'react'
-import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Helmet } from 'react-helmet-async'
-import { FiSearch, FiCalendar, FiClock, FiArrowRight } from 'react-icons/fi'
 import { blogPosts, getAllCategories } from '../blog'
 import { formatDate } from '../utils/blogUtils'
-import { Bouncy, Sparkle } from '../components/home/ui'
+import Sheet from '../components/paper/Sheet'
+import { PageHeader, Chips, SearchField, SheetCard, EASE } from '../components/paper/page'
 
 export default function BlogListPage() {
   const [query, setQuery] = useState('')
@@ -26,137 +25,95 @@ export default function BlogListPage() {
     })
   }, [query, selectedCategory])
 
+  // newest year first; posts are already newest first
+  const byYear = {}
+  for (const p of filteredPosts) (byYear[String(p.date).slice(0, 4)] ||= []).push(p)
+  const years = Object.keys(byYear).sort((a, b) => b - a)
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       <Helmet>
         <title>Articles & Technical Notes | Sai Sridhar Tarra</title>
         <meta name="description" content="Technical articles, research notes, and engineering guides on Machine Learning, LLMs, and Software Systems." />
       </Helmet>
 
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35 }}
-        className="space-y-2 border-b border-zinc-200 dark:border-zinc-800 pb-5"
-      >
-        <div className="flex items-center gap-2 font-mono text-xs text-zinc-500 dark:text-zinc-400">
-          <Link to="/" className="hover:text-zinc-900 dark:hover:text-white transition-colors">Home</Link>
-          <span>/</span>
-          <span className="text-zinc-900 dark:text-white font-semibold">Articles</span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
-          <span className="relative inline-block">
-            <Sparkle className="-left-5 -top-2 text-highlight" size={18} /><Sparkle className="-right-6 top-0 text-accent" size={13} delay={1.1} />
-            <Bouncy text="Articles & Technical Notes" />
-          </span>
-        </h1>
-        <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 max-w-xl leading-relaxed font-normal">
-          Deep dives into Machine Learning research, MLOps architecture, LLMs, and real-world software engineering challenges.
+      <PageHeader
+        crumbs={[{ to: '/', label: 'home' }, { label: 'articles' }]}
+        n={5}
+        kicker="Writing"
+        title="Articles & Notes"
+        lede="Deep dives into machine learning research, LLMs, MLOps, and real-world software engineering."
+        meta={<span>{blogPosts.length} articles</span>}
+      />
+
+      <div className="space-y-5">
+        <SearchField value={query} onChange={setQuery} placeholder="search by title, tag or topic" label="Search articles" />
+        <Chips options={categories} value={selectedCategory} onChange={setSelectedCategory} label="Category" id="blog-cat" />
+        <p className="font-mono text-xs text-ink/50" aria-live="polite">
+          {filteredPosts.length} result{filteredPosts.length === 1 ? '' : 's'}
         </p>
-      </motion.div>
+      </div>
 
-      {/* Search & Category Filters */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, delay: 0.05 }}
-        className="space-y-3"
-      >
-        <div className="relative">
-          <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 w-4 h-4" />
-          <input
-            type="text"
-            placeholder="Search articles by title, tag, or topic..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xs sm:text-sm text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-zinc-900 dark:focus:border-white font-mono"
-          />
-        </div>
-
-        <div className="flex flex-wrap gap-1.5 pt-1">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1 rounded-lg text-xs font-mono font-medium transition-all ${
-                selectedCategory === cat
-                  ? 'bg-zinc-900 text-white dark:bg-white dark:text-black font-semibold shadow-sm'
-                  : 'text-zinc-600 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 hover:text-zinc-900 dark:hover:text-white'
-              }`}
-            >
-              {cat}
-            </button>
+      {filteredPosts.length === 0 ? (
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="rounded-[4px] border border-dashed border-ink/30 py-14 text-center font-mono text-sm text-ink/60"
+        >
+          0 results for &quot;{query}&quot;. Try a shorter query.
+        </motion.p>
+      ) : (
+        <div className="flex flex-col gap-10">
+          {years.map((y, yi) => (
+            <Sheet key={y} id={`year-${y}`} n={`5.${yi + 1}`} z={yi + 1} kicker="Published" title={y} page={`5.${yi + 1}`}>
+              <div className="grid gap-6 md:grid-cols-2">
+                <AnimatePresence mode="popLayout">
+                  {byYear[y].map((post, idx) => {
+                    const lead = yi === 0 && idx === 0 && !query && selectedCategory === 'All'
+                    return (
+                      <motion.div
+                        key={post.slug}
+                        layout
+                        exit={{ opacity: 0, scale: 0.95, rotate: idx % 2 ? 2 : -2 }}
+                        transition={{ duration: 0.3, ease: EASE }}
+                        className={lead ? 'md:col-span-2' : ''}
+                      >
+                        <PostCard post={post} idx={idx} lead={lead} />
+                      </motion.div>
+                    )
+                  })}
+                </AnimatePresence>
+              </div>
+            </Sheet>
           ))}
         </div>
-      </motion.div>
-
-      {/* Posts List */}
-      <div className="space-y-4 pt-2">
-        <AnimatePresence mode="popLayout">
-          {filteredPosts.length > 0 ? (
-            filteredPosts.map((post, idx) => (
-              <motion.div
-                key={post.slug}
-                layout
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.3, delay: idx * 0.05 }}
-              >
-                <Link
-                  to={`/blog/${post.slug}`}
-                  className="group p-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950/90 hover:bg-zinc-50 dark:hover:bg-zinc-900/90 transition-all duration-300 shadow-sm flex flex-col justify-between space-y-3 block hover:-translate-y-1 hover:shadow-[0_14px_30px_-14px_rgb(var(--c-accent)/0.55)]"
-                >
-                  <div className="space-y-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="whitespace-nowrap font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800">
-                        {post.category}
-                      </span>
-                      <div className="flex items-center gap-3 whitespace-nowrap font-mono text-[11px] text-zinc-500">
-                        <span className="flex items-center gap-1">
-                          <FiCalendar className="w-3 h-3 text-zinc-400" />
-                          {formatDate(post.date)}
-                        </span>
-                        <span>•</span>
-                        <span className="flex items-center gap-1">
-                          <FiClock className="w-3 h-3 text-zinc-400" />
-                          {post.readTime}
-                        </span>
-                      </div>
-                    </div>
-
-                    <h2 className="text-lg font-bold text-zinc-900 dark:text-white group-hover:text-zinc-700 dark:group-hover:text-zinc-200 transition-colors">
-                      {post.title}
-                    </h2>
-                    <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed font-normal">
-                      {post.excerpt}
-                    </p>
-                  </div>
-
-                  <div className="pt-3 border-t border-zinc-200 dark:border-zinc-900 flex items-center justify-between gap-3 font-mono text-xs">
-                    <div className="hidden sm:flex flex-wrap gap-1.5">
-                      {post.tags?.slice(0, 3).map((t) => (
-                        <span key={t} className="text-zinc-500">
-                          #{t}
-                        </span>
-                      ))}
-                    </div>
-
-                    <span className="ml-auto whitespace-nowrap font-semibold text-zinc-900 dark:text-white flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                      Read article <FiArrowRight className="w-3.5 h-3.5" />
-                    </span>
-                  </div>
-                </Link>
-              </motion.div>
-            ))
-          ) : (
-            <div className="text-center py-12 border border-zinc-200 dark:border-zinc-800 rounded-2xl bg-white dark:bg-zinc-950 font-mono text-xs text-zinc-500">
-              No articles found matching &quot;{query}&quot;.
-            </div>
-          )}
-        </AnimatePresence>
-      </div>
+      )}
     </div>
+  )
+}
+
+function PostCard({ post, idx, lead }) {
+  return (
+    <SheetCard to={`/blog/${post.slug}`} i={idx}>
+      <span className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.14em] text-ink/55">
+        <span className="text-accent">{post.category}</span>
+        <span>{formatDate(post.date)}</span>
+        <span>{post.readTime}</span>
+      </span>
+      <span
+        className={`mt-3 block font-display font-medium leading-tight text-ink transition-colors group-hover:text-accent ${
+          lead ? 'text-[clamp(1.7rem,1.2rem+2vw,2.6rem)]' : 'text-2xl'
+        }`}
+      >
+        {post.title}
+      </span>
+      <span className="mt-3 block grow leading-relaxed text-ink/75">{post.excerpt}</span>
+      <span className="mt-5 flex items-center justify-between gap-3 border-t border-ink/10 pt-4 font-mono text-xs">
+        <span className="hidden truncate text-ink/45 sm:block">{post.tags?.slice(0, 3).map((t) => `#${t}`).join('  ')}</span>
+        <span className="ml-auto whitespace-nowrap text-ink transition-transform group-hover:translate-x-1">
+          [<span className="underline decoration-accent decoration-2 underline-offset-4">read</span>] →
+        </span>
+      </span>
+    </SheetCard>
   )
 }

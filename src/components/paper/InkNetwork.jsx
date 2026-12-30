@@ -12,7 +12,10 @@ const LAYERS = [
   { x: 370, labels: ['ML', 'LLMs', 'Software'] },
 ]
 
-function layout() {
+export const NET_W = W
+export const NET_H = H
+
+export function layout() {
   return LAYERS.map((l, li) => {
     const n = l.labels ? l.labels.length : l.n
     const gap = (H - 60) / (n - 1)
@@ -20,19 +23,23 @@ function layout() {
   })
 }
 
+export function edgesOf(nodes) {
+  const out = []
+  for (let l = 0; l < nodes.length - 1; l++)
+    for (const a of nodes[l])
+      for (const b of nodes[l + 1]) if ((a.y * 7 + b.y * 3 + l) % 5 > 1.2) out.push({ a, b, l, id: `${a.id}>${b.id}` })
+  return out
+}
+
 // Figure 1: a small neural network drawn in ink. Each layer floats at its own
 // depth, so moving the mouse pulls the layers apart; signals run along the
 // connections like a forward pass.
-export default function InkNetwork({ start = true, className = '' }) {
+export default function InkNetwork({ start = true, instant = false, className = '' }) {
   const reduce = useReducedMotion()
+  // after the intro's zoom-out the figure is already on screen: draw it at once
+  const draw = (tr) => (instant ? { duration: 0 } : tr)
   const nodes = useMemo(layout, [])
-  const edges = useMemo(() => {
-    const out = []
-    for (let l = 0; l < nodes.length - 1; l++)
-      for (const a of nodes[l])
-        for (const b of nodes[l + 1]) if ((a.y * 7 + b.y * 3 + l) % 5 > 1.2) out.push({ a, b, l, id: `${a.id}>${b.id}` })
-    return out
-  }, [nodes])
+  const edges = useMemo(() => edgesOf(nodes), [nodes])
 
   const mx = useMotionValue(0)
   const my = useMotionValue(0)
@@ -103,7 +110,7 @@ export default function InkNetwork({ start = true, className = '' }) {
               strokeWidth={1}
               initial={reduce ? false : { pathLength: 0 }}
               animate={start ? { pathLength: 1 } : undefined}
-              transition={{ duration: 1.1, delay: 0.25 + g * 0.35, ease: 'easeOut' }}
+              transition={draw({ duration: 1.1, delay: 0.25 + g * 0.35, ease: 'easeOut' })}
             />
           ))}
           {pulse?.path.map((e, i) => (
@@ -144,7 +151,7 @@ export default function InkNetwork({ start = true, className = '' }) {
                   strokeWidth={lit.has(nd.id) ? 2.4 : 1.6}
                   initial={reduce ? false : { scale: 0 }}
                   animate={start ? { scale: 1 } : undefined}
-                  transition={{ type: 'spring', stiffness: 380, damping: 16, delay: 0.1 + li * 0.35 + i * 0.05 }}
+                  transition={draw({ type: 'spring', stiffness: 380, damping: 16, delay: 0.1 + li * 0.35 + i * 0.05 })}
                   style={{ transformOrigin: `${nd.x}px ${nd.y}px` }}
                 />
                 {nd.label && (
@@ -156,7 +163,7 @@ export default function InkNetwork({ start = true, className = '' }) {
                     fontSize="12"
                     initial={reduce ? false : { opacity: 0 }}
                     animate={start ? { opacity: 0.85 } : undefined}
-                    transition={{ delay: 0.5 + li * 0.35 }}
+                    transition={draw({ delay: 0.5 + li * 0.35 })}
                   >
                     {nd.label}
                   </motion.text>

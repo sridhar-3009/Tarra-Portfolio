@@ -1,7 +1,8 @@
 import React, { Suspense } from 'react'
 import { Helmet } from 'react-helmet-async'
-import { Link, useParams } from 'react-router-dom'
-import { getGame } from '../games'
+import { useParams } from 'react-router-dom'
+import { games, getGame } from '../games'
+import { PageHeader, PrevNext, Rise } from '../components/paper/page'
 import NotFound from './NotFound'
 
 export default function GamePage() {
@@ -9,6 +10,10 @@ export default function GamePage() {
   const game = getGame(slug)
   if (!game) return <NotFound />
   const { Component } = game
+  const i = games.findIndex((g) => g.slug === game.slug)
+  const prev = games[i - 1]
+  const next = games[i + 1]
+  const num = String(i + 1).padStart(2, '0')
 
   return (
     <div className="space-y-8">
@@ -17,18 +22,28 @@ export default function GamePage() {
         <meta name="description" content={game.description} />
       </Helmet>
 
-      <header>
-        <Link to="/vibe-shitting" className="text-ink/70 hover:text-ink">← All games</Link>
-        <h1 className="mt-4 font-display font-extrabold text-ink text-[clamp(2.25rem,1.4rem+2.8vw,3.5rem)] leading-[1.05]">
-          {game.title}
-        </h1>
-        <p className="mt-3 max-w-2xl text-lg text-ink">{game.description}</p>
-        {game.controls && <p className="mt-2 text-ink/70">{game.controls}</p>}
-      </header>
+      <PageHeader
+        size="md"
+        ghost={num}
+        crumbs={[{ to: '/', label: 'home' }, { to: '/vibe-shitting', label: 'vibe-shitting' }, { label: game.slug }]}
+        kicker={`Experiment ${num} · ${game.genre}`}
+        title={game.title}
+        lede={game.description}
+        meta={game.controls && <span className="normal-case">controls: {game.controls}</span>}
+      />
 
-      <Suspense fallback={<p className="py-20 text-center text-ink/70">Loading game…</p>}>
-        <Component />
-      </Suspense>
+      <Rise>
+        <div className="rounded-[4px] border border-ink/15 bg-sheet p-3 shadow-[0_30px_70px_-40px_rgb(var(--c-ink)/0.45)] sm:p-6">
+          <Suspense fallback={<p className="py-20 text-center font-mono text-sm text-ink/60">loading experiment…</p>}>
+            <Component />
+          </Suspense>
+        </div>
+      </Rise>
+
+      <PrevNext
+        prev={prev && { to: `/vibe-shitting/${prev.slug}`, kicker: '← previous', title: prev.title, sub: prev.genre }}
+        next={next && { to: `/vibe-shitting/${next.slug}`, kicker: 'next →', title: next.title, sub: next.genre }}
+      />
     </div>
   )
 }

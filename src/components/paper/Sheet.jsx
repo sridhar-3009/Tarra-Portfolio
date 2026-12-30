@@ -49,7 +49,7 @@ export default function Sheet({ id, n, kicker, title, children, page, className 
   const rotateX = useTransform([enter, leave], ([e, l]) => (1 - e) * -10 + l * 9)
   const scale = useTransform(leave, [0, 1], [1, 0.93])
   const shade = useTransform(leave, [0, 1], [0, 0.55])
-  const tilt = useTransform(enter, [0, 1], [n % 2 ? 1.2 : -1.2, 0])
+  const tilt = useTransform(enter, [0, 1], [z % 2 ? 1.2 : -1.2, 0])
 
   return (
     <section id={id} aria-labelledby={id && title ? `${id}-title` : undefined} className="relative scroll-mt-24 [perspective:1400px]" style={{ zIndex: z }}>

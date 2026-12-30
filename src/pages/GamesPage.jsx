@@ -1,78 +1,102 @@
 import React from 'react'
 import { Helmet } from 'react-helmet-async'
 import { Link } from 'react-router-dom'
+import { motion, useReducedMotion } from 'framer-motion'
 import { games } from '../games'
-import { Rows, Row, Bouncy, Sparkle } from '../components/home/ui'
+import Sheet from '../components/paper/Sheet'
+import { PageHeader, Caption, EASE } from '../components/paper/page'
+
+// Games are grouped into a few broad kinds; each kind is its own sheet.
+const KINDS = [
+  { id: 'arcade', name: 'Arcade', blurb: 'Dodge, shoot, stack and survive.' },
+  { id: 'reflex', name: 'Reflex', blurb: 'How fast are your hands, really?' },
+  { id: 'brain', name: 'Brain', blurb: 'Puzzles, memory and a bit of maths.' },
+]
+function kindOf(g) {
+  const s = `${g.genre} ${g.title}`.toLowerCase()
+  if (/(puzzle|memory|maze|slid|tic|word|math|pattern|typing)/.test(s)) return 'brain'
+  if (/(reaction|aim|latency|whack|click)/.test(s)) return 'reflex'
+  return 'arcade'
+}
 
 export default function GamesPage() {
+  const groups = KINDS.map((k) => ({ ...k, games: games.filter((g) => kindOf(g) === k.id) })).filter((k) => k.games.length)
+
   return (
-    <div className="space-y-16">
+    <div>
       <Helmet>
         <title>Vibe Shitting · Sai Sridhar Tarra</title>
-        <meta
-          name="description"
-          content="Small browser games Sai Sridhar Tarra vibe coded for fun. Open one and play it right on the page."
-        />
+        <meta name="description" content="Small browser games Sai Sridhar Tarra vibe coded for fun. Open one and play it right on the page." />
       </Helmet>
 
-      <header>
-        <Link to="/" className="text-ink/70 hover:text-ink">← Home</Link>
-        <h1 className="mt-4 font-display font-extrabold text-ink text-[clamp(2.75rem,1.6rem+3.6vw,4.5rem)] leading-[1.02] tracking-[-0.01em]">
-          <span className="relative inline-block">
-            <Sparkle className="-left-5 -top-2 text-highlight" size={18} />
-            <Sparkle className="-right-6 top-0 text-accent" size={13} delay={1.1} />
-            <Bouncy text="Vibe Shitting" step={0.03} />
-          </span>
-        </h1>
-        <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink">
-          Little games I vibe coded for fun. No roadmap, no tests, no shame. Open one and play it right here in your
-          browser.
-        </p>
-        {games.length > 0 && (
-          <p className="mt-3 text-ink/70">
-            {games.length} {games.length === 1 ? 'game' : 'games'} so far
-          </p>
-        )}
-      </header>
+      <PageHeader
+        crumbs={[{ to: '/', label: 'home' }, { label: 'vibe-shitting' }]}
+        n={7}
+        kicker="Experiments"
+        title="Vibe Shitting"
+        lede="Little games I vibe coded for fun. No roadmap, no tests, no shame. Open one and play it right here in your browser."
+        meta={
+          <>
+            <span>{games.length} experiments, all playable</span>
+            {groups.map((k) => (
+              <span key={k.id}>
+                {k.games.length} {k.name.toLowerCase()}
+              </span>
+            ))}
+          </>
+        }
+      />
 
-      {games.length > 0 ? (
-        <Rows>
-          {games.map((g, i) => (
-            <Row
-              key={g.slug}
-              i={i}
-              href={`/vibe-shitting/${g.slug}`}
-              meta={g.genre || formatDate(g.date)}
-              name={g.title}
-              description={g.description}
-            />
-          ))}
-        </Rows>
-      ) : (
-        <EmptyArcade />
-      )}
+      <div className="mt-6 flex flex-col gap-10">
+        {groups.map((k, gi) => (
+          <Sheet key={k.id} id={`games-${k.id}`} n={`7.${gi + 1}`} z={gi + 1} kicker={k.name} title={k.blurb} page={`7.${gi + 1}`}>
+            <GameTiles list={k.games} />
+            <Caption label={`Table 7.${gi + 1}.`} className="mt-5">
+              {k.name} experiments, numbered in the order they were added.
+            </Caption>
+          </Sheet>
+        ))}
+      </div>
     </div>
   )
 }
 
-function formatDate(date) {
-  if (!date) return ''
-  return new Date(`${date}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-}
-
-// Until the first game lands: a hand-drawn, switched-off arcade screen.
-function EmptyArcade() {
+function GameTiles({ list }) {
+  const reduce = useReducedMotion()
   return (
-    <div className="flex flex-col items-center gap-6 py-10 text-center">
-      <svg width="180" height="150" viewBox="0 0 180 150" fill="none" aria-hidden="true" className="text-ink">
-        <rect x="20" y="10" width="140" height="96" rx="14" stroke="currentColor" strokeWidth="3" />
-        <rect x="34" y="24" width="112" height="68" rx="6" stroke="currentColor" strokeWidth="2" strokeDasharray="5 6" />
-        <path d="M70 56h40M90 46v20" stroke="currentColor" strokeWidth="3" strokeLinecap="round" className="text-accent" />
-        <path d="M60 106l-10 30h80l-10-30" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" />
-        <circle cx="72" cy="122" r="5" stroke="currentColor" strokeWidth="2.5" />
-        <circle cx="108" cy="122" r="5" stroke="currentColor" strokeWidth="2.5" />
-      </svg>
-      <p className="max-w-md text-lg text-ink">Nothing to play yet. The first game is being vibed into existence.</p>
-    </div>
+    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {list.map((g, i) => {
+        const n = games.indexOf(g) + 1
+        return (
+          <motion.li
+            key={g.slug}
+            initial={reduce ? false : { opacity: 0, rotateY: -70 }}
+            whileInView={{ opacity: 1, rotateY: 0 }}
+            viewport={{ once: true, margin: '0px 0px -5% 0px' }}
+            transition={{ duration: 0.55, ease: EASE, delay: (i % 9) * 0.05 }}
+            style={{ transformPerspective: 800 }}
+          >
+            <Link
+              to={`/vibe-shitting/${g.slug}`}
+              className="group relative block h-full overflow-hidden rounded-[4px] border border-ink/15 bg-paper p-5 transition duration-300 hover:-translate-y-1 hover:rotate-[-0.6deg] hover:border-ink hover:shadow-[4px_4px_0_rgb(var(--c-accent))]"
+            >
+              <span className="flex items-baseline justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.14em]">
+                <span className="text-accent">Exp. {String(n).padStart(2, '0')}</span>
+                <span className="truncate text-ink/45">{g.genre}</span>
+              </span>
+              <span className="mt-3 block font-display text-2xl leading-tight text-ink transition-colors group-hover:text-accent">{g.title}</span>
+              <span className="mt-2 block text-[0.95rem] leading-relaxed text-ink/75">{g.description}</span>
+              <span className="mt-4 inline-block font-mono text-xs text-ink">
+                [<span className="underline decoration-accent decoration-2 underline-offset-4">run</span>] play →
+              </span>
+              <span aria-hidden="true" className="absolute bottom-5 right-5 flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-accent opacity-0 group-hover:animate-ping group-hover:opacity-60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-ink/20 transition-colors group-hover:bg-accent" />
+              </span>
+            </Link>
+          </motion.li>
+        )
+      })}
+    </ul>
   )
 }

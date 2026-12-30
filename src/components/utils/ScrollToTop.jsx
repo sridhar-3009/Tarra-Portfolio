@@ -5,7 +5,9 @@ export default function ScrollToTop() {
   const { pathname } = useLocation()
 
   useEffect(() => {
-    window.scrollTo(0, 0)
+    // jump, don't glide: Lenis would otherwise smooth-scroll the old page up
+    if (window.__lenis) window.__lenis.scrollTo(0, { immediate: true, force: true })
+    else window.scrollTo(0, 0)
   }, [pathname])
 
   return null

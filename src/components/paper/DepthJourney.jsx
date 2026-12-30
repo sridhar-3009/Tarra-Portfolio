@@ -292,7 +292,9 @@ function ArrivalLabel({ layer, index }) {
     setShow({ index, layer })
     const t = setTimeout(() => setShow(null), 1300)
     return () => clearTimeout(t)
-  }, [index, layer])
+    // only when you arrive somewhere new, not when the layer list rebuilds
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index])
   return (
     <AnimatePresence>
       {show && show.layer?.label && (

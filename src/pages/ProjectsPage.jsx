@@ -1,71 +1,70 @@
 import React from 'react'
 import { Helmet } from 'react-helmet-async'
-import { Link } from 'react-router-dom'
 import { projects } from '../data/projects'
 import { agentSkills } from '../data/agentSkills'
 import { papers, papersTotal } from '../papers'
-import { Rows, Row, SectionTitle, Bouncy, Sparkle } from '../components/home/ui'
+import { Rows, Row } from '../components/home/ui'
+import Sheet from '../components/paper/Sheet'
+import { PageHeader, CellFigure, Ref } from '../components/paper/page'
 
 export default function ProjectsPage() {
+  const total = papersTotal || 103
   return (
-    <div className="space-y-16">
+    <div>
       <Helmet>
         <title>Projects · Sai Sridhar Tarra</title>
         <meta name="description" content="Everything Sai Sridhar Tarra has built: backend systems, ML projects, and skills for AI agents." />
       </Helmet>
 
-      <header>
-        <Link to="/" className="text-ink/70 hover:text-ink">← Home</Link>
-        <h1 className="mt-4 font-display font-extrabold text-ink text-[clamp(2.75rem,1.6rem+3.6vw,4.5rem)] leading-[1.02] tracking-[-0.01em]">
-          <span className="relative inline-block">
-            <Sparkle className="-left-5 -top-2 text-highlight" size={18} /><Sparkle className="-right-6 top-0 text-accent" size={13} delay={1.1} />
-            <Bouncy text="Projects" />
-          </span>
-        </h1>
-      </header>
+      <PageHeader
+        crumbs={[{ to: '/', label: 'home' }, { label: 'projects' }]}
+        n={4}
+        kicker="Systems"
+        title="Projects"
+        lede="Things I've built: backend systems, machine learning experiments, and tools for AI agents."
+        meta={
+          <>
+            <span>{projects.length} projects</span>
+            <span>{agentSkills.length} agent skills</span>
+            <span>1 long-running reproduction</span>
+          </>
+        }
+      />
 
-      <Link
-        to="/papers"
-        className="group block rounded-2xl border-2 border-ink bg-zinc-100 p-6 shadow-[6px_6px_0_rgb(var(--c-accent))] transition-transform duration-300 hover:-translate-y-1 sm:p-8 dark:bg-zinc-900"
-      >
-        <p className="text-sm font-semibold uppercase tracking-wide text-ink/70">Ongoing</p>
-        <h2 className="mt-1 font-display text-[clamp(1.5rem,1.1rem+1.9vw,2.25rem)] font-extrabold leading-tight text-ink">
-          Paper Implementations
-        </h2>
-        <p className="mt-2 max-w-2xl text-lg leading-relaxed text-ink">
-          AI research papers rebuilt from scratch in code, from the first artificial neuron (1943) onward.{' '}
-          {papers.length}
-          {papersTotal ? ` of ${papersTotal}` : ''} done so far.
-        </p>
-        <span className="mt-5 inline-flex items-center gap-1 font-display font-semibold text-ink transition-transform group-hover:translate-x-1">
-          See the papers →
-        </span>
-      </Link>
+      <div className="flex flex-col gap-10">
+        <Sheet id="ongoing" n="4.1" z={1} kicker="Ongoing" title="Paper Implementations" page="4.1">
+          <p className="max-w-2xl text-lg leading-relaxed text-ink/85">
+            AI research papers rebuilt from scratch in code, from the first artificial neuron (1943) onward. {papers.length} of {total} done so far.
+          </p>
+          <CellFigure done={papers.length} total={total} label="Figure 4.1.">
+            Each square is one paper; the filled ones are done.
+          </CellFigure>
+          <p className="mt-6">
+            <Ref to="/papers" label="open">see all the papers</Ref>
+          </p>
+        </Sheet>
 
-      <section>
-        <Rows>
-          {projects.map((p) => (
-            <Row
-              key={p.id}
-              href={p.liveUrl || p.githubUrl}
-              meta={p.category}
-              name={p.title}
-              description={p.description}
-            />
-          ))}
-        </Rows>
-      </section>
-
-      {agentSkills.length > 0 && (
-        <section aria-labelledby="skills-title">
-          <SectionTitle id="skills-title" className="mb-6">Skills for AI agents</SectionTitle>
+        <Sheet id="built" n="4.2" z={2} kicker="Built" title="Systems and experiments" page="4.2">
           <Rows>
-            {agentSkills.map((s) => (
-              <Row key={s.id} href={s.link} meta={s.marketplace} name={s.title} description={s.description} />
+            {projects.map((p, i) => (
+              <Row key={p.id} i={i} href={p.liveUrl || p.githubUrl} meta={p.category} name={p.title} description={p.description} />
             ))}
           </Rows>
-        </section>
-      )}
+        </Sheet>
+
+        {agentSkills.length > 0 && (
+          <Sheet id="skills" n="4.3" z={3} kicker="Tools" title="Skills for AI agents" page="4.3">
+            <Rows>
+              {agentSkills.map((s, i) => (
+                <Row key={s.id} i={i} href={s.link} meta={s.marketplace} name={s.title} description={s.description} />
+              ))}
+            </Rows>
+            <p className="mt-6">
+              <Ref to="/agent-skills" label="more">details on every skill</Ref>
+            </p>
+          </Sheet>
+        )}
+      </div>
     </div>
   )
 }

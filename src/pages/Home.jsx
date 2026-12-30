@@ -17,7 +17,7 @@ import { formatDate } from '../utils/blogUtils'
 import { Pill, Rows, Row } from '../components/home/ui'
 import PhotoPile from '../components/home/PhotoPile'
 import BookCall from '../components/sections/BookCall'
-import BootIntro from '../components/paper/BootIntro'
+import BootIntro, { willPlayIntro } from '../components/paper/BootIntro'
 import Sheet from '../components/paper/Sheet'
 import DepthJourney from '../components/paper/DepthJourney'
 import InkNetwork from '../components/paper/InkNetwork'
@@ -34,6 +34,9 @@ export default function Home() {
   const wide = useMedia('(min-width: 768px)')
   const depth = wide && !reduce
   const [started, setStarted] = useState(false)
+  // the intro zooms out onto the cover figure, so that figure starts already in place
+  const [handoff] = useState(willPlayIntro)
+  const [landed, setLanded] = useState(!handoff)
 
   useEffect(() => {
     const target = location.state?.scrollTo
@@ -45,7 +48,7 @@ export default function Home() {
     return () => clearTimeout(timer)
   }, [location.state])
 
-  const layers = useLayers(started)
+  const layers = useLayers(started, handoff, landed)
 
   return (
     <TokenProvider>
@@ -57,14 +60,17 @@ export default function Home() {
         <link rel="canonical" href="https://saisridhartarra.in/" />
       </Helmet>
 
-      <BootIntro onDone={() => setStarted(true)} />
+      <BootIntro
+        onDone={() => setStarted(true)}
+        onLanded={() => setLanded(true)}
+      />
 
       {depth ? (
         <DepthJourney layers={layers} />
       ) : (
         <>
           <section id="cover" aria-label="Introduction" className="relative pt-4 sm:pt-10">
-            <CoverTitle started={started} />
+            <CoverTitle started={started} handoff={handoff} landed={landed} />
             <CoverAbstract started={started} />
           </section>
           <div className="mt-20 flex flex-col gap-10">
@@ -98,7 +104,7 @@ function useMedia(query) {
 }
 
 // Every layer of the paper, front to back.
-function useLayers(started) {
+function useLayers(started, handoff, landed) {
   const things = [
     ...projects.slice(0, HOME_PROJECTS).map((p) => ({ id: p.id, name: p.title, description: p.subtitle, href: p.liveUrl || p.githubUrl })),
     ...agentSkills.slice(0, 1).map((s) => ({
@@ -120,7 +126,7 @@ function useLayers(started) {
   const lede = 'max-w-3xl text-[1.2rem] leading-[1.75] text-ink'
 
   const list = [
-    { id: 'cover', label: 'Title page', cover: true, bare: true, content: () => <CoverTitle started={started} /> },
+    { id: 'cover', label: 'Title page', cover: true, bare: true, content: () => <CoverTitle started={started} handoff={handoff} landed={landed} /> },
     { id: 'abstract', label: 'Abstract', cover: true, bare: true, content: () => <CoverAbstract started={started} /> },
     {
       id: 'about',
@@ -331,7 +337,7 @@ function useLayers(started) {
 const coverRise = (reduce, started, i) =>
   reduce ? {} : { initial: { opacity: 0, y: 16 }, animate: started ? { opacity: 1, y: 0 } : undefined, transition: { duration: 0.8, ease: EASE, delay: 0.3 + i * 0.12 } }
 
-function CoverTitle({ started }) {
+function CoverTitle({ started, handoff, landed }) {
   const reduce = useReducedMotion()
   const rise = (i) => coverRise(reduce, started, i)
   const stamp = `arXiv:2612.${String(papers.length).padStart(5, '0')}v1  [cs.LG]  ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`
@@ -365,11 +371,16 @@ function CoverTitle({ started }) {
             <sup className="ml-0.5 text-accent">2</sup>
           </motion.p>
         </div>
-        <motion.div {...rise(2)} className="relative mx-auto w-full max-w-md">
+        <motion.div
+          {...(handoff ? {} : rise(2))}
+          data-cover-figure
+          className="relative mx-auto w-full max-w-md"
+          style={handoff ? { opacity: landed ? 1 : 0 } : undefined}
+        >
           <MarginNote className="-top-10 right-6 hidden md:flex" arrow="down" rotate={6} delay={2.4}>
             that&apos;s me, roughly
           </MarginNote>
-          <InkNetwork start={started} />
+          <InkNetwork start={started} instant={handoff} />
         </motion.div>
       </div>
     </div>

@@ -1,82 +1,104 @@
 import React, { useEffect } from 'react'
-import { useParams, Link, useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { useParams, useNavigate } from 'react-router-dom'
+import { motion, useReducedMotion } from 'framer-motion'
 import { Helmet } from 'react-helmet-async'
-import { FiExternalLink, FiArrowLeft } from 'react-icons/fi'
-import { getBySlug } from '../data/reelLinks'
-import { Bouncy } from '../components/home/ui'
+import { getBySlug, reelLinks } from '../data/reelLinks'
+import { PageHeader, Ref, Rise, PrevNext, EASE } from '../components/paper/page'
 
 export default function ReelLinkDetailPage() {
   const { slug } = useParams()
   const navigate = useNavigate()
   const item = getBySlug(slug)
+  const reduce = useReducedMotion()
 
   useEffect(() => {
     if (!item) navigate('/code-drops', { replace: true })
   }, [item, navigate])
 
   if (!item) return null
+  const i = reelLinks.indexOf(item)
+  const prev = reelLinks[i - 1]
+  const next = reelLinks[i + 1]
+  const host = (() => {
+    try {
+      return new URL(item.link).host
+    } catch {
+      return item.link
+    }
+  })()
+  const path = (() => {
+    try {
+      return new URL(item.link).pathname.replace(/^\//, '')
+    } catch {
+      return ''
+    }
+  })()
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35 }}
-      className="space-y-6"
-    >
+    <div className="space-y-10">
       <Helmet>
         <title>{item.title} | Code Drops — Sai Sridhar Tarra</title>
         <meta name="description" content={item.description} />
       </Helmet>
 
-      {/* Header */}
-      <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-4 font-mono text-xs">
-        <Link
-          to="/code-drops"
-          className="inline-flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors"
-        >
-          <FiArrowLeft className="w-3.5 h-3.5" />
-          <span>All Code Drops</span>
-        </Link>
-        <span className="px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800">
-          {item.tag}
-        </span>
+      <PageHeader
+        size="md"
+        ghost={String(i + 1)}
+        crumbs={[{ to: '/', label: 'home' }, { to: '/code-drops', label: 'code-drops' }, { label: item.slug }]}
+        kicker={`Listing ${i + 1} · ${item.tag}`}
+        title={item.title}
+        lede={item.description}
+        meta={<span>published {item.date}</span>}
+      />
+
+      <Rise>
+        <figure className="overflow-hidden rounded-[4px] border border-ink/20 bg-sheet shadow-[0_30px_70px_-40px_rgb(var(--c-ink)/0.45)]">
+          <div className="flex items-center gap-2 border-b border-ink/15 px-4 py-2.5 font-mono text-[11px] text-ink/50">
+            <span className="h-2.5 w-2.5 rounded-full bg-accent/70" />
+            <span className="h-2.5 w-2.5 rounded-full bg-highlight" />
+            <span className="h-2.5 w-2.5 rounded-full bg-ink/20" />
+            <span className="ml-3 truncate">{host}</span>
+          </div>
+          <div className="px-5 py-7 font-mono text-sm leading-7 sm:px-8">
+            {[
+              <>
+                <span className="text-ink/40">$</span> open <span className="text-accent">{item.link}</span>
+              </>,
+              <span className="text-ink/50"># {path || host}</span>,
+              <span className="text-ink/50"># {item.description}</span>,
+            ].map((line, k) => (
+              <motion.p
+                key={k}
+                className="break-all text-ink"
+                initial={reduce ? false : { opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.6 + k * 0.35, duration: 0.4, ease: EASE }}
+              >
+                {line}
+              </motion.p>
+            ))}
+            <motion.span
+              aria-hidden="true"
+              className="mt-1 inline-block h-4 w-2 bg-ink/70"
+              animate={reduce ? undefined : { opacity: [1, 0, 1] }}
+              transition={{ duration: 1, repeat: Infinity }}
+            />
+          </div>
+          <figcaption className="border-t border-ink/15 px-5 py-3 text-sm italic text-ink/70 sm:px-8">
+            <span className="font-semibold not-italic text-ink">Listing {i + 1}.</span> {item.title}, from the reel.
+          </figcaption>
+        </figure>
+      </Rise>
+
+      <div className="flex flex-wrap gap-x-6 gap-y-3">
+        <Ref href={item.link} label="code">{(item.cta || 'view source code').toLowerCase()}</Ref>
+        <Ref to="/code-drops" label="all">every code drop</Ref>
       </div>
 
-      {/* Content Card */}
-      <div className="p-6 sm:p-8 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950/90 space-y-6 shadow-sm">
-        <div className="space-y-2">
-          <span className="font-mono text-xs text-zinc-500">Published {item.date}</span>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
-          <span className="relative inline-block">
-            <Bouncy text={item.title} step={0.02} />
-          </span>
-        </h1>
-        </div>
-
-        <p className="text-sm sm:text-base text-zinc-700 dark:text-zinc-300 leading-relaxed font-normal">
-          {item.description}
-        </p>
-
-        <div className="pt-4 border-t border-zinc-200 dark:border-zinc-900 flex items-center justify-between font-mono text-xs">
-          <a
-            href={item.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold bg-zinc-900 text-white dark:bg-white dark:text-black hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-all shadow-sm"
-          >
-            <span>{item.cta || 'View Source Code'}</span>
-            <FiExternalLink className="w-4 h-4" />
-          </a>
-
-          <Link
-            to="/code-drops"
-            className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors"
-          >
-            Back to list
-          </Link>
-        </div>
-      </div>
-    </motion.div>
+      <PrevNext
+        prev={prev && { to: `/code-drops/${prev.slug}`, kicker: '← previous', title: prev.title, sub: prev.tag }}
+        next={next && { to: `/code-drops/${next.slug}`, kicker: 'next →', title: next.title, sub: next.tag }}
+      />
+    </div>
   )
 }
