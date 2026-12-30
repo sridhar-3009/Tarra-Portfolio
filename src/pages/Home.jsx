@@ -1,6 +1,7 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Helmet } from 'react-helmet-async'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
+import { motion, useReducedMotion } from 'framer-motion'
 import { FiMail, FiPhone, FiGithub, FiLinkedin, FiTwitter } from 'react-icons/fi'
 import { personal } from '../data/personal'
 import { projects } from '../data/projects'
@@ -8,43 +9,98 @@ import { experiences } from '../data/experience'
 import { certifications } from '../data/certifications'
 import { agentSkills } from '../data/agentSkills'
 import { photos } from '../data/photos'
+import { reelLinks } from '../data/reelLinks'
 import { blogPosts } from '../blog'
+import { papers, papersTotal } from '../papers'
+import { games } from '../games'
 import { formatDate } from '../utils/blogUtils'
-import { motion, useReducedMotion } from 'framer-motion'
-import { SectionTitle, Pill, Rows, Row, TextLink, Reveal, Bouncy, Sparkle } from '../components/home/ui'
+import { Pill, Rows, Row } from '../components/home/ui'
 import PhotoPile from '../components/home/PhotoPile'
-import ScrollLine from '../components/home/ScrollLine'
-import Eyes from '../components/home/Eyes'
 import BookCall from '../components/sections/BookCall'
+import BootIntro from '../components/paper/BootIntro'
+import Sheet from '../components/paper/Sheet'
+import DepthJourney from '../components/paper/DepthJourney'
+import InkNetwork from '../components/paper/InkNetwork'
+import LockedLayer from '../components/paper/LockedLayer'
+import { TokenProvider, HiddenToken } from '../components/paper/tokens'
+import { Decode, StreamText, MarginNote, InkUnderline, Highlight } from '../components/paper/text'
 
 const HOME_PROJECTS = 4
+const EASE = [0.2, 0.8, 0.2, 1]
 
 export default function Home() {
   const location = useLocation()
-  const rootRef = useRef(null)
   const reduce = useReducedMotion()
-  // Hero copy rises in one line after another while the pencil draws.
-  const intro = (i) =>
-    reduce
-      ? {}
-      : { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.7, ease: [0.2, 0.8, 0.2, 1], delay: 0.35 + i * 0.12 } }
+  const wide = useMedia('(min-width: 768px)')
+  const depth = wide && !reduce
+  const [started, setStarted] = useState(false)
 
   useEffect(() => {
     const target = location.state?.scrollTo
-    if (!target) return
+    if (!target) return undefined
     const timer = setTimeout(() => {
+      if (window.__goToLayer?.(target)) return
       document.getElementById(target)?.scrollIntoView({ behavior: 'smooth' })
-    }, 300)
+    }, 400)
     return () => clearTimeout(timer)
   }, [location.state])
 
+  const layers = useLayers(started)
+
+  return (
+    <TokenProvider>
+      <Helmet>
+        <title>{personal.name} | AI &amp; Software Engineer</title>
+        <meta name="description" content={`${personal.name}: AI and software engineer working on LLMs, machine learning and reliable software. ${personal.bio}`} />
+        <meta property="og:title" content={`${personal.name} | AI & Software Engineer`} />
+        <meta property="og:description" content={personal.bio} />
+        <link rel="canonical" href="https://saisridhartarra.in/" />
+      </Helmet>
+
+      <BootIntro onDone={() => setStarted(true)} />
+
+      {depth ? (
+        <DepthJourney layers={layers} />
+      ) : (
+        <>
+          <section id="cover" aria-label="Introduction" className="relative pt-4 sm:pt-10">
+            <CoverTitle started={started} />
+            <CoverAbstract started={started} />
+          </section>
+          <div className="mt-20 flex flex-col gap-10">
+            {layers
+              .filter((l) => !l.cover)
+              .map((l, i) =>
+                l.bare ? (
+                  <div key={l.id}>{l.content(true)}</div>
+                ) : (
+                  <Sheet key={l.id} id={l.id} n={l.n} z={i + 1} kicker={l.kicker} title={l.title} page={l.page}>
+                    {l.content(true)}
+                  </Sheet>
+                ),
+              )}
+          </div>
+        </>
+      )}
+    </TokenProvider>
+  )
+}
+
+function useMedia(query) {
+  const [ok, setOk] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches)
+  useEffect(() => {
+    const m = window.matchMedia(query)
+    const on = () => setOk(m.matches)
+    m.addEventListener('change', on)
+    return () => m.removeEventListener('change', on)
+  }, [query])
+  return ok
+}
+
+// Every layer of the paper, front to back.
+function useLayers(started) {
   const things = [
-    ...projects.slice(0, HOME_PROJECTS).map((p) => ({
-      id: p.id,
-      name: p.title,
-      description: p.subtitle,
-      href: p.liveUrl || p.githubUrl,
-    })),
+    ...projects.slice(0, HOME_PROJECTS).map((p) => ({ id: p.id, name: p.title, description: p.subtitle, href: p.liveUrl || p.githubUrl })),
     ...agentSkills.slice(0, 1).map((s) => ({
       id: s.id,
       name: 'Triangulate Research',
@@ -53,235 +109,448 @@ export default function Home() {
     })),
   ]
   const moreCount = projects.length - HOME_PROJECTS + Math.max(0, agentSkills.length - 1)
+  const latestPapers = [...papers].sort((a, b) => Number(b.number) - Number(a.number)).slice(0, 5)
+  const more = (to, text) => (
+    <p className="mt-6 font-mono text-sm">
+      <Link to={to} className="text-ink underline decoration-accent decoration-2 underline-offset-4 hover:text-accent">
+        {text}
+      </Link>
+    </p>
+  )
+  const lede = 'max-w-3xl text-[1.2rem] leading-[1.75] text-ink'
 
-  return (
-    <>
-      <Helmet>
-        <title>{personal.name} | Software Engineer &amp; ML</title>
-        <meta name="description" content={`${personal.name} — ${personal.title}. ${personal.bio}`} />
-        <meta property="og:title" content={`${personal.name} | Software Engineer & ML`} />
-        <meta property="og:description" content={personal.bio} />
-        <link rel="canonical" href="https://saisridhartarra.in/" />
-      </Helmet>
-
-      <div ref={rootRef} className="relative">
-      <ScrollLine rootRef={rootRef} />
-      <div className="relative z-10 space-y-24 sm:space-y-32">
-        {/* Hello */}
-        <section className="grid items-center gap-10 pt-6 sm:pt-12 md:grid-cols-[5fr_6fr] md:gap-16">
-          <div
-            data-line="portrait"
-            role="img"
-            aria-label="A line drawing of Sai"
-            className="order-2 mx-auto aspect-[400/540] w-full max-w-[17rem] md:order-1 md:max-w-none"
-          />
-          <div className="relative order-1 md:order-2">
-            <Sparkle className="-left-6 top-2 text-highlight" size={22} />
-            <Sparkle className="left-36 top-0 text-accent" size={14} delay={0.9} />
-            <Sparkle className="right-6 top-24 text-highlight hidden sm:block" size={18} delay={1.6} />
-            <motion.div {...intro(0)}>
-              <Eyes className="mb-4 w-24 sm:w-28" />
-            </motion.div>
-            {/* Opacity only: the scroll line measures the name to underline it. */}
-            <motion.h1
-              {...(reduce ? {} : { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.8, delay: 0.2 } })}
-              className="font-display font-extrabold text-ink text-[clamp(2.75rem,1.6rem+3.6vw,4.5rem)] leading-[1.02] tracking-[-0.01em] mb-8"
-            >
-              <span data-line="lead" className="inline-block"><Bouncy text="Hi, I'm Sai." delay={0.25} /></span>
-            </motion.h1>
-            <div className="space-y-4 text-lg leading-relaxed text-ink">
-              <motion.p {...intro(1)}>I live in Edinburgh. I study probabilistic machine learning and build reliable software.</motion.p>
-              <motion.p {...intro(2)}>
-                Right now I&apos;m doing an MSc in Statistics with Data Science at the University of Edinburgh.
-                Before that I spent nearly three years as a Software Engineer at Accenture, building and optimising
-                backend systems in C++ and Python for a banking client.
-              </motion.p>
-              <motion.p {...intro(3)} className="flex items-start gap-2 text-ink/80">
-                <span className="relative mt-2.5 flex h-2.5 w-2.5 shrink-0">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60 motion-reduce:animate-none" />
-                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-accent" />
-                </span>
-                {personal.availability}.
-              </motion.p>
-            </div>
-            <motion.div {...intro(4)} className="mt-8 flex flex-wrap gap-3">
-              <Pill href={personal.resume} download>Résumé ↓</Pill>
-              <Pill href="#book-a-call">Book a call</Pill>
-            </motion.div>
+  const list = [
+    { id: 'cover', label: 'Title page', cover: true, bare: true, content: () => <CoverTitle started={started} /> },
+    { id: 'abstract', label: 'Abstract', cover: true, bare: true, content: () => <CoverAbstract started={started} /> },
+    {
+      id: 'about',
+      label: 'Introduction',
+      n: 1,
+      kicker: 'Introduction',
+      title: <>How much should we <InkUnderline>trust</InkUnderline> a model?</>,
+      page: '1',
+      content: () => (
+        <>
+          <MarginNote className="-top-[6.5rem] right-0 hidden lg:flex" arrow="none" rotate={4}>the question I keep coming back to</MarginNote>
+          <div className="max-w-3xl space-y-5 text-[1.2rem] leading-[1.75] text-ink">
+            <p>
+              <span className="float-left mr-2 mt-1 font-display text-[3.6rem] leading-[0.8] text-accent">I</span> started out in mechanical
+              engineering, then spent nearly three years building backend systems. Outside work I kept building machine learning projects,
+              and the more I worked with models, the more I wanted to understand the statistics behind them. That&apos;s what brought me to
+              Edinburgh.
+            </p>
+            <p>
+              What interests me most is reliability. A model&apos;s prediction is only useful if we know how much to trust it, and a
+              benchmark score only means something if we know <Highlight>how much it could change by chance</Highlight>. I work on this
+              using Bayesian methods, uncertainty quantification and careful statistical evaluation.
+            </p>
+            <p>
+              Right now I&apos;m applying it to large language models, in an independent project on how much LLM benchmark scores change
+              across repeated runs, and how to report them with proper uncertainty.
+            </p>
           </div>
-        </section>
-
-        {/* What I'm working on */}
-        <section aria-labelledby="focus-title" className="max-w-3xl">
-          <Reveal slide={false}>
-            <SectionTitle id="focus-title" className="mb-5">
-              How much should we <span data-line="focus" className="inline-block"><Bouncy text="trust" inView delay={0.15} /></span> a model?
-            </SectionTitle>
-          </Reveal>
-          <Reveal delay={0.1} className="space-y-4 text-lg leading-relaxed text-ink">
-            <p>
-              I started out in mechanical engineering, then spent nearly three years building backend systems. Outside
-              work I kept building machine learning projects, and the more I worked with models, the more I wanted to
-              understand the statistics behind them. That&apos;s what brought me to Edinburgh.
-            </p>
-            <p>
-              What interests me most is reliability. A model&apos;s prediction is only useful if we know how much to
-              trust it, and a benchmark score only means something if we know how much it could change by chance. I
-              work on this using Bayesian methods, uncertainty quantification and careful statistical evaluation.
-            </p>
-            <p>
-              Right now I&apos;m applying it to large language models, in an independent project on how much LLM
-              benchmark scores change across repeated runs, and how to report them with proper uncertainty.
-            </p>
-          </Reveal>
-        </section>
-
-        {/* Things I made */}
-        <section id="projects" aria-labelledby="things-title" className="scroll-mt-24">
-          <Reveal slide={false}>
-            <SectionTitle id="things-title" className="mb-8 text-center"><span data-line="things"><Bouncy text="Some things I made" inView /></span></SectionTitle>
-          </Reveal>
+        </>
+      ),
+    },
+    {
+      id: 'experience',
+      label: 'Background',
+      n: 2,
+      kicker: 'Background',
+      title: "Where I've been",
+      page: '2',
+      content: () => (
+        <>
+          <Booktable experiences={experiences} />
+          <p className="mt-3 text-sm italic text-ink/70">
+            <span className="not-italic font-semibold">Table 1.</span> Experience and education, most recent first. <HiddenToken i={1} />
+          </p>
+          <p className="mt-6 text-sm text-ink/75">
+            <span className="font-mono text-xs uppercase tracking-[0.18em] text-ink/60">Certifications </span>
+            {certifications.map((c) => c.name).join(' · ')}
+          </p>
+        </>
+      ),
+    },
+    {
+      id: 'papers',
+      label: 'Reproductions',
+      n: 3,
+      kicker: 'Reproductions',
+      title: 'Rebuilding AI research, one paper at a time',
+      page: '3',
+      content: () => (
+        <>
+          <MarginNote className="-right-4 top-0 hidden xl:flex" arrow="none" rotate={8}>a new one most days</MarginNote>
+          <p className={lede}>
+            I&apos;m working through the papers that built modern AI, from the first artificial neuron to transformers and LLMs. For each
+            one I write the code from scratch, run it, and explain what I found.
+          </p>
+          <ProgressFigure done={papers.length} total={papersTotal || 103} />
+          <div className="mt-6">
+            <Rows>
+              {latestPapers.slice(0, 3).map((p, i) => (
+                <Row key={p.slug} i={i} href={`/papers/${p.slug}`} meta={`${p.number} · ${p.year}`} name={p.authors} description={p.idea} />
+              ))}
+            </Rows>
+            {more('/papers', `all ${papers.length} papers →`)}
+          </div>
+        </>
+      ),
+    },
+    {
+      id: 'projects',
+      label: 'Systems',
+      n: 4,
+      kicker: 'Systems',
+      title: 'Some things I made',
+      page: '4',
+      content: () => (
+        <>
           <Rows>
             {things.map((t, i) => (
-              <Row key={t.id} i={i} href={t.href} name={t.name} description={t.description} lineId={i === 0 ? 'first-thing' : undefined} />
+              <Row key={t.id} i={i} href={t.href} name={t.name} description={t.description} />
             ))}
           </Rows>
-          {moreCount > 0 && (
-            <p className="mt-6 text-center text-lg text-ink">
-              Plus {moreCount} more. <TextLink to="/projects">See them all →</TextLink>
-            </p>
-          )}
-        </section>
-
-        {/* Experience */}
-        <section id="experience" aria-labelledby="experience-title" className="scroll-mt-24">
-          <Reveal slide={false}>
-            <SectionTitle id="experience-title" className="mb-8"><span data-line="experience"><Bouncy text="Where I've been" inView /></span></SectionTitle>
-          </Reveal>
+          {moreCount > 0 && more('/projects', `plus ${moreCount} more →`)}
+        </>
+      ),
+    },
+    blogPosts.length > 0 && {
+      id: 'writing',
+      label: 'Writing',
+      n: 5,
+      kicker: 'Writing',
+      title: 'Things I wrote',
+      page: '5',
+      content: () => (
+        <>
           <Rows>
-            {experiences.map((e, i) => (
-              <Row
-                key={e.id}
-                i={i}
-                meta={e.period.replace(/ – /, '–')}
-                name={`${e.role}, ${e.company.split(' – ')[0]}`}
-                description={e.description}
-              />
+            {blogPosts.slice(0, 5).map((post, i) => (
+              <Row key={post.slug} i={i} href={`/blog/${post.slug}`} meta={formatDate(post.date)} name={post.title} />
             ))}
           </Rows>
-          <div className="mt-12">
-            <h3 className="mb-2 font-display text-xl font-extrabold text-ink">Certifications</h3>
-            <Rows>
-              {certifications.map((c, i) => (
-                <Row key={c.id} i={i} meta={c.issuer} name={c.name} />
-              ))}
-            </Rows>
-          </div>
-        </section>
-
-        {/* Camera roll */}
-        <section id="photos" aria-labelledby="photos-title" className="scroll-mt-24">
-          <Reveal slide={false} className="mb-10 text-center">
-            <SectionTitle id="photos-title" className="mb-2"><Bouncy text="From my camera roll" inView /></SectionTitle>
-            <p className="text-ink/80">
-              {photos.length > 0 ? (
-                <>
-                  <span className="hidden sm:inline">Drag them around, or click one for a closer look.</span>
-                  <span className="sm:hidden">Swipe through them, or tap one for a closer look.</span>
-                </>
-              ) : (
-                'Photos from Edinburgh and beyond, coming soon.'
-              )}
+          {more('/blog', `all ${blogPosts.length} articles →`)}
+        </>
+      ),
+    },
+    {
+      id: 'media',
+      label: 'Supplementary',
+      n: 6,
+      kicker: 'Supplementary material',
+      title: 'Videos and code drops',
+      page: '6',
+      content: () => (
+        <div className="grid gap-5 md:grid-cols-2">
+          <MediaCard to="/videos" label="Videos" text="Short videos explaining AI and ML ideas, straight from my YouTube channel." figure={<PlayGlyph />} />
+          <MediaCard
+            to="/code-drops"
+            label="Code drops"
+            text={`${reelLinks.length} small, ready-to-run code snippets from my reels, each with a write-up.`}
+            figure={<CodeGlyph />}
+          />
+        </div>
+      ),
+    },
+    {
+      id: 'games',
+      label: 'Experiments',
+      n: 7,
+      kicker: 'Experiments',
+      title: 'Vibe Shitting',
+      page: '7',
+      content: () => (
+        <>
+          <p className={lede}>
+            {games.length} small browser games I vibe coded for fun. No roadmap, no tests, no shame. Each one plays right in your browser.
+          </p>
+          <GameGrid />
+          <p className="mt-4 text-sm italic text-ink/70">
+            <span className="not-italic font-semibold">Figure 3.</span> Every experiment, labelled by genre. <HiddenToken i={3} />
+          </p>
+        </>
+      ),
+    },
+    photos.length > 0 && {
+      id: 'photos',
+      label: 'Figures',
+      n: 8,
+      kicker: 'Figures',
+      title: 'From my camera roll',
+      page: '8',
+      content: () => (
+        <>
+          <p className="mb-8 text-ink/80">
+            <span className="hidden sm:inline">Drag them around, or click one for a closer look.</span>
+            <span className="sm:hidden">Swipe through them, or tap one for a closer look.</span>
+          </p>
+          <PhotoPile photos={photos} />
+        </>
+      ),
+    },
+    { id: 'appendix', label: 'Appendix Z', alias: ['appendix-z'], bare: true, content: () => <LockedLayer /> },
+    {
+      id: 'contact',
+      label: 'Correspondence',
+      alias: ['book-a-call'],
+      n: 9,
+      kicker: 'Correspondence',
+      title: 'Say hi',
+      page: <>9 <HiddenToken i={4} /></>,
+      content: () => (
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.25fr]">
+          <div>
+            <p className="text-[1.15rem] leading-[1.7] text-ink">
+              Email is the best way to reach me. I&apos;m open to ML and software engineering roles, and research internships in
+              statistical ML.
             </p>
-          </Reveal>
-          <div data-line="pile">
-            {photos.length > 0 ? <PhotoPile photos={photos} /> : <EmptyPrints />}
-          </div>
-        </section>
-
-        {/* Writing */}
-        {blogPosts.length > 0 && (
-          <section aria-labelledby="writing-title">
-            <Reveal slide={false}>
-              <SectionTitle id="writing-title" className="mb-8"><span data-line="writing"><Bouncy text="Things I wrote" inView /></span></SectionTitle>
-            </Reveal>
-            <Rows>
-              {blogPosts.slice(0, 5).map((post, i) => (
-                <Row key={post.slug} i={i} href={`/blog/${post.slug}`} meta={formatDate(post.date)} name={post.title} />
-              ))}
-            </Rows>
-            <p className="mt-6 text-lg text-ink">
-              <TextLink to="/blog">All {blogPosts.length} articles →</TextLink>
+            <div className="mt-6 flex flex-wrap gap-2.5">
+              <Pill href={`mailto:${personal.email}`}><FiMail /> Email</Pill>
+              <Pill href={`tel:${personal.phone.replace(/\s/g, '')}`}><FiPhone /> UK</Pill>
+              <Pill href={`tel:${personal.phoneIndia.replace(/\s/g, '')}`}><FiPhone /> India</Pill>
+              <Pill href={personal.linkedin}><FiLinkedin /> LinkedIn</Pill>
+              <Pill href={personal.github}><FiGithub /> GitHub</Pill>
+              <Pill href={personal.twitter}><FiTwitter /> X</Pill>
+            </div>
+            <p className="mt-4 font-mono text-sm tabular-nums text-ink/70">
+              {personal.phone} (UK) · {personal.phoneIndia} (India)
             </p>
-          </section>
-        )}
-
-        {/* Book a call */}
-        <div data-line="call">
+          </div>
           <BookCall />
         </div>
+      ),
+    },
+    { id: 'fin', label: 'Fin', bare: true, content: () => <Fin /> },
+  ]
+  return list.filter(Boolean)
+}
 
-        {/* Say hi */}
-        <section id="contact" aria-labelledby="hi-title" className="scroll-mt-24 text-center">
-          <Reveal>
-            <SectionTitle id="hi-title" className="mb-3">
-              <span className="relative inline-block">
-                <Bouncy text="Say hi" inView />
-                <Sparkle className="-right-6 -top-1 text-accent" size={16} />
-                <Sparkle className="-left-5 top-3 text-highlight" size={12} delay={1.2} />
-              </span>
-            </SectionTitle>
-            <p className="mx-auto mb-8 max-w-xl text-lg text-ink">
-              Email is the best way to reach me. I&apos;m open to ML and software engineering roles, and research internships in statistical ML.
-            </p>
-          </Reveal>
-          <div data-line="links" className="mx-auto flex max-w-xl flex-wrap justify-center gap-3">
-            <Pill href={`mailto:${personal.email}`}><FiMail /> Email</Pill>
-            <Pill href={`tel:${personal.phone.replace(/\s/g, '')}`}><FiPhone /> Call UK</Pill>
-            <Pill href={`tel:${personal.phoneIndia.replace(/\s/g, '')}`}><FiPhone /> Call India</Pill>
-            <Pill href={personal.linkedin}><FiLinkedin /> LinkedIn</Pill>
-            <Pill href={personal.github}><FiGithub /> GitHub</Pill>
-            <Pill href={personal.twitter}><FiTwitter /> X</Pill>
-          </div>
-          <p className="mt-5 text-sm tabular-nums text-ink/70">
-            {personal.phone} (UK) · {personal.phoneIndia} (India)
-          </p>
-        </section>
+// ─── The cover page (two layers: title, then abstract) ───────────────────────
+
+const coverRise = (reduce, started, i) =>
+  reduce ? {} : { initial: { opacity: 0, y: 16 }, animate: started ? { opacity: 1, y: 0 } : undefined, transition: { duration: 0.8, ease: EASE, delay: 0.3 + i * 0.12 } }
+
+function CoverTitle({ started }) {
+  const reduce = useReducedMotion()
+  const rise = (i) => coverRise(reduce, started, i)
+  const stamp = `arXiv:2612.${String(papers.length).padStart(5, '0')}v1  [cs.LG]  ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`
+
+  return (
+    <div className="relative">
+      <motion.p
+        aria-hidden="true"
+        className="absolute -left-14 top-40 hidden origin-top-left -rotate-90 whitespace-nowrap font-mono text-sm tracking-wider text-ink/25 xl:block"
+        {...(reduce ? {} : { initial: { opacity: 0 }, animate: started ? { opacity: 1 } : undefined, transition: { delay: 1.4, duration: 1 } })}
+      >
+        {stamp}
+      </motion.p>
+
+      <div className="grid items-center gap-12 md:grid-cols-[1.15fr_1fr]">
+        <div className="relative">
+          <motion.p {...rise(0)} className="mb-6 font-mono text-xs uppercase tracking-[0.2em] text-ink/60">
+            Preprint · v{papers.length} · {papers.length} papers reproduced
+          </motion.p>
+          <h1 className="font-display text-[clamp(3rem,1.8rem+5.2vw,6rem)] font-medium leading-[0.95] tracking-[-0.025em] text-ink">
+            <Decode text="Sai Sridhar Tarra" start={started} speed={34} />
+          </h1>
+          <motion.p {...rise(1)} className="mt-5 font-display text-[clamp(1.3rem,1.05rem+1vw,1.75rem)] italic leading-snug text-ink/85">
+            An AI and software engineer working on LLMs, deep learning, and how much we can trust a model.
+          </motion.p>
+          <motion.p {...rise(2)} className="mt-5 text-base text-ink/75">
+            <span className="smallcaps">University of Edinburgh</span>
+            <sup className="ml-0.5 text-accent">1</sup>
+            <span className="mx-2 text-ink/30">·</span>
+            <span className="smallcaps">previously Accenture</span>
+            <sup className="ml-0.5 text-accent">2</sup>
+          </motion.p>
+        </div>
+        <motion.div {...rise(2)} className="relative mx-auto w-full max-w-md">
+          <MarginNote className="-top-10 right-6 hidden md:flex" arrow="down" rotate={6} delay={2.4}>
+            that&apos;s me, roughly
+          </MarginNote>
+          <InkNetwork start={started} />
+        </motion.div>
       </div>
-      </div>
-    </>
+    </div>
   )
 }
 
-// Until there are photos: a few blank, tilted prints waiting to be filled.
-function EmptyPrints() {
-  const prints = [
-    { r: -7, x: '-8%', caption: 'Arthur\'s Seat' },
-    { r: 4, x: '0%', caption: 'Old Town' },
-    { r: -2, x: '8%', caption: 'Leith' },
-  ]
+function CoverAbstract({ started }) {
+  const reduce = useReducedMotion()
+  const rise = (i) => coverRise(reduce, started, i)
   return (
-    <div className="flex justify-center py-4">
-      {prints.map((p, i) => (
-        <motion.div
-          key={p.caption}
-          initial={{ opacity: 0, y: 24, rotate: 0 }}
-          whileInView={{ opacity: 1, y: 0, rotate: p.r }}
-          whileHover={{ y: -10, rotate: 0, scale: 1.04 }}
-          viewport={{ once: true }}
-          transition={{ type: 'spring', stiffness: 220, damping: 18, delay: i * 0.12 }}
-          className="-mx-3 w-36 rounded-lg border-2 border-ink bg-zinc-50 p-2.5 pb-3 shadow-[0_10px_24px_-14px_rgb(0_0_0/0.45)] sm:-mx-4 sm:w-48 dark:bg-zinc-900"
-          style={{ zIndex: i === 1 ? 2 : 1 }}
-        >
-          <div className="flex aspect-[4/5] items-center justify-center rounded border-2 border-dashed border-ink/30 bg-zinc-100 dark:bg-zinc-800">
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-8 w-8 text-ink/40" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M4 8h3l2-2.5h6L17 8h3v11H4z" />
-              <circle cx="12" cy="13" r="3.5" />
-            </svg>
-          </div>
-          <p className="mt-2 text-center text-xs font-medium text-ink/70">{p.caption}</p>
-        </motion.div>
-      ))}
+    <div className="relative">
+      <motion.div {...rise(0)} className="relative mx-auto mt-14 max-w-3xl border-y border-ink/20 bg-paper/60 py-8 md:mt-0 md:px-2">
+        <p className="mb-3 text-center font-display text-lg font-semibold smallcaps text-ink">Abstract</p>
+        <StreamText
+          start={started}
+          wpm={1100}
+          className="text-justify text-[1.15rem] leading-[1.75] text-ink [hyphens:auto]"
+          text={`I live in Edinburgh, where I'm doing an MSc in Statistics with Data Science at the University of Edinburgh, with a focus on probabilistic machine learning. Before that I spent nearly three years as a Software Engineer at Accenture, building and optimising backend systems in C++ and Python for a banking client. I build with LLMs and deep learning, rebuild classic AI papers from scratch, and care most about one question: how much should we trust what a model tells us?`}
+        />
+        <p className="mt-5 text-[0.95rem] text-ink/80">
+          <span className="font-semibold italic">Keywords:</span> large language models, deep learning, probabilistic ML, uncertainty, software
+          engineering <HiddenToken i={0} className="ml-1" />
+        </p>
+        <MarginNote className="-left-40 top-24 hidden 2xl:flex" arrow="none" rotate={-6} delay={3}>
+          tl;dr open to roles
+        </MarginNote>
+      </motion.div>
+
+      <motion.div {...rise(1)} className="mx-auto mt-8 flex max-w-3xl flex-wrap items-center justify-center gap-x-6 gap-y-3 font-mono text-sm">
+        <a href={personal.resume} download className="text-ink hover:text-accent">
+          [<span className="underline decoration-accent decoration-2 underline-offset-4">PDF</span>] résumé
+        </a>
+        <a href="#book-a-call" className="text-ink hover:text-accent">
+          [<span className="underline decoration-accent decoration-2 underline-offset-4">call</span>] book a chat
+        </a>
+        <a href={personal.github} target="_blank" rel="noopener noreferrer" className="text-ink hover:text-accent">
+          [<span className="underline decoration-accent decoration-2 underline-offset-4">code</span>] github
+        </a>
+        <span className="flex items-center gap-2 text-ink/70">
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60 motion-reduce:animate-none" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+          </span>
+          {personal.availability.toLowerCase()}
+        </span>
+      </motion.div>
     </div>
+  )
+}
+
+// The last layer: the bottom of the stack.
+function Fin() {
+  return (
+    <div className="mx-auto max-w-xl py-10 text-center">
+      <p className="font-mono text-xs uppercase tracking-[0.3em] text-ink/50">end of forward pass</p>
+      <p className="mt-6 font-display text-[clamp(3rem,2rem+4vw,5.5rem)] italic leading-none text-ink">Fin.</p>
+      <p className="mt-6 text-lg text-ink/75">You reached the output layer. Thanks for reading all the way down.</p>
+      <div className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-3 font-mono text-sm">
+        <a href="#cover" className="text-ink hover:text-accent">
+          [<span className="underline decoration-accent decoration-2 underline-offset-4">top</span>] back to the surface
+        </a>
+        <a href={`mailto:${personal.email}`} className="text-ink hover:text-accent">
+          [<span className="underline decoration-accent decoration-2 underline-offset-4">mail</span>] write to me
+        </a>
+      </div>
+    </div>
+  )
+}
+
+// ─── Pieces used by the sheets ──────────────────────────────────────────────
+
+// A "booktabs" table: thick top and bottom rules, a thin one under the header.
+function Booktable({ experiences: rows }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[34rem] border-collapse text-left">
+        <thead>
+          <tr className="border-t-2 border-b border-ink text-sm">
+            <th className="py-2 pr-4 font-semibold smallcaps">Period</th>
+            <th className="py-2 pr-4 font-semibold smallcaps">Role</th>
+            <th className="py-2 font-semibold smallcaps">What</th>
+          </tr>
+        </thead>
+        <tbody className="border-b-2 border-ink">
+          {rows.map((e, i) => (
+            <motion.tr
+              key={e.id}
+              initial={{ opacity: 0, x: -12 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.12, duration: 0.5 }}
+              className="align-top"
+            >
+              <td className="whitespace-nowrap py-4 pr-4 font-mono text-sm tabular-nums text-ink/70">{e.period.replace(/ – /, '–')}</td>
+              <td className="py-4 pr-4">
+                <span className="font-semibold text-ink">{e.role}</span>
+                <span className="block text-sm italic text-ink/70">{e.company.split(' – ')[0]}</span>
+              </td>
+              <td className="py-4 text-[0.98rem] leading-relaxed text-ink/85">{e.description}</td>
+            </motion.tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+// Figure 2: one small cell per paper, filled as they get reproduced.
+function ProgressFigure({ done, total }) {
+  const reduce = useReducedMotion()
+  return (
+    <figure className="mt-8">
+      <div className="grid grid-cols-[repeat(26,minmax(0,1fr))] gap-[3px] sm:grid-cols-[repeat(52,minmax(0,1fr))]" aria-label={`${done} of ${total} papers reproduced`} role="img">
+        {Array.from({ length: total }, (_, i) => (
+          <motion.span
+            key={i}
+            className={`aspect-square rounded-[2px] border ${i < done ? 'border-accent bg-accent' : 'border-ink/20'}`}
+            initial={reduce ? false : { scale: 0, opacity: 0 }}
+            whileInView={{ scale: 1, opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ delay: i * 0.008, duration: 0.25 }}
+          />
+        ))}
+      </div>
+      <figcaption className="mt-3 text-sm italic text-ink/70">
+        <span className="not-italic font-semibold">Figure 2.</span> Progress so far: {done} of {total} papers reproduced from scratch, each
+        filled square is one paper. <HiddenToken i={2} />
+      </figcaption>
+    </figure>
+  )
+}
+
+function GameGrid() {
+  return (
+    <ul className="mt-8 grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-5">
+      {games.map((g, i) => (
+        <motion.li
+          key={g.slug}
+          initial={{ opacity: 0, rotateY: -70 }}
+          whileInView={{ opacity: 1, rotateY: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: (i % 10) * 0.05, duration: 0.5, ease: EASE }}
+          style={{ transformPerspective: 600 }}
+        >
+          <Link
+            to={`/vibe-shitting/${g.slug}`}
+            className="group block h-full rounded-[4px] border border-ink/20 bg-paper p-3 transition hover:-translate-y-1 hover:rotate-[-1deg] hover:border-ink hover:shadow-[3px_3px_0_rgb(var(--c-accent))]"
+          >
+            <span className="block font-mono text-[10px] uppercase tracking-wider text-ink/50">{g.genre}</span>
+            <span className="mt-1 block font-display text-lg leading-tight text-ink group-hover:text-accent">{g.title}</span>
+          </Link>
+        </motion.li>
+      ))}
+    </ul>
+  )
+}
+
+function MediaCard({ to, label, text, figure }) {
+  return (
+    <Link to={to} className="group relative block overflow-hidden rounded-[4px] border border-ink/20 bg-paper p-6 transition hover:-translate-y-1 hover:border-ink hover:shadow-[4px_4px_0_rgb(var(--c-accent))]">
+      <div className="mb-5 flex h-28 items-center justify-center rounded-[3px] border border-dashed border-ink/25">{figure}</div>
+      <p className="font-display text-2xl text-ink group-hover:text-accent">{label} →</p>
+      <p className="mt-1 text-ink/80">{text}</p>
+    </Link>
+  )
+}
+
+function PlayGlyph() {
+  return (
+    <svg viewBox="0 0 64 64" className="h-14 w-14 text-ink transition-transform duration-500 group-hover:scale-110" aria-hidden="true">
+      <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" strokeWidth="2.5" />
+      <path d="M26 20l18 12-18 12z" fill="rgb(var(--c-accent))" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function CodeGlyph() {
+  return (
+    <svg viewBox="0 0 80 48" className="h-12 w-20 text-ink transition-transform duration-500 group-hover:scale-110" aria-hidden="true">
+      <path d="M22 10L6 24l16 14M58 10l16 14-16 14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M46 6L34 42" stroke="rgb(var(--c-accent))" strokeWidth="3" strokeLinecap="round" />
+    </svg>
   )
 }

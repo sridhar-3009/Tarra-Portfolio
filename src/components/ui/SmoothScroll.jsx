@@ -17,6 +17,7 @@ export default function SmoothScroll({ children }) {
     })
 
     lenisRef.current = lenis
+    window.__lenis = lenis
 
     // Sync Lenis with GSAP ScrollTrigger
     lenis.on('scroll', ScrollTrigger.update)

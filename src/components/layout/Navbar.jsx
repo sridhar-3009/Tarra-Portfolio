@@ -58,6 +58,7 @@ export default function Navbar() {
       if (location.pathname !== '/') {
         navigate('/', { state: { scrollTo: targetId } })
       } else {
+        if (window.__goToLayer?.(targetId)) return
         const elem = document.getElementById(targetId)
         if (elem) {
           elem.scrollIntoView({ behavior: 'smooth' })
@@ -82,8 +83,8 @@ export default function Navbar() {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled
-          ? 'bg-white/90 dark:bg-black/90 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800 py-3 shadow-sm'
-          : 'bg-white/80 dark:bg-black/80 backdrop-blur-sm py-4 border-b border-zinc-100 dark:border-zinc-900'
+          ? 'bg-paper/90 backdrop-blur-md border-b border-ink/15 py-3'
+          : 'bg-paper/70 backdrop-blur-sm py-4 border-b border-transparent'
       }`}
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between">
@@ -94,13 +95,13 @@ export default function Navbar() {
           onClick={(e) => handleNavClick('/', e)}
           className="flex items-center gap-3 group"
         >
-          <span className="font-display font-extrabold text-base text-zinc-900 dark:text-zinc-100 tracking-tight">
+          <span className="font-display text-[1.15rem] font-medium tracking-tight text-ink">
             Sai Sridhar Tarra
           </span>
         </Link>
 
         {/* Desktop Nav Items */}
-        <nav className="hidden md:flex items-center gap-1 font-sans text-sm font-medium">
+        <nav className="hidden md:flex items-center gap-0.5 font-mono text-[11.5px] uppercase tracking-[0.12em]">
           {navItems.map((item) => {
             const isActive = location.pathname.startsWith(item.href)
 
@@ -126,7 +127,7 @@ export default function Navbar() {
           <Link
             to={callHref}
             onClick={(e) => handleNavClick(callHref, e)}
-            className="hidden sm:inline-flex items-center rounded-full border border-ink px-4 py-1.5 text-sm font-semibold text-ink transition-colors hover:border-highlight hover:bg-highlight hover:text-on-highlight"
+            className="hidden sm:inline-flex items-center rounded-[3px] border border-ink px-3 py-1.5 font-mono text-[11.5px] uppercase tracking-[0.12em] text-ink transition-colors hover:border-accent hover:bg-accent hover:text-paper"
           >
             Book a call
           </Link>
@@ -135,7 +136,7 @@ export default function Navbar() {
             aria-label="Toggle theme"
             className="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-all"
           >
-            {theme === 'dark' ? <FiSun className="w-4 h-4 text-amber-400" /> : <FiMoon className="w-4 h-4 text-indigo-600" />}
+            {theme === 'dark' ? <FiSun className="w-4 h-4 text-ink" /> : <FiMoon className="w-4 h-4 text-ink" />}
           </button>
 
           <button
@@ -155,7 +156,7 @@ export default function Navbar() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden border-b border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-black/95 px-4 py-4 space-y-2 font-sans text-base font-medium"
+            className="md:hidden border-b border-ink/15 bg-paper/95 px-4 py-4 space-y-1 font-mono text-sm uppercase tracking-[0.1em]"
           >
             {[...navItems, { label: 'Book a call', href: callHref }].map((item) => (
               <Link

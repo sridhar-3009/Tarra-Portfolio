@@ -24,6 +24,7 @@ export default {
           950: 'rgb(var(--z-950) / <alpha-value>)',
         },
         white: 'rgb(var(--c-white) / <alpha-value>)',
+        sheet: 'rgb(var(--c-sheet) / <alpha-value>)',
         black: 'rgb(var(--c-black) / <alpha-value>)',
         ink: 'rgb(var(--c-ink) / <alpha-value>)',
         paper: 'rgb(var(--c-paper) / <alpha-value>)',
@@ -67,9 +68,10 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['Figtree', 'system-ui', 'sans-serif'],
-        display: ['Bricolage Grotesque', 'Figtree', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+        sans: ['Newsreader', 'Georgia', 'serif'],
+        display: ['Newsreader', 'Georgia', 'serif'],
+        mono: ['IBM Plex Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+        hand: ['Caveat', 'cursive'],
       },
       animation: {
         'gradient-x': 'gradient-x 10s ease infinite',
